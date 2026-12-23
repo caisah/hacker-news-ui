@@ -1,0 +1,348 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Check and package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint, typecheck and test
+        run: bun run check
+
+      - name: Build production ZIPs
+        run: bun run zip
+
+      - name: Inspect manifests and ZIP archives
+        run: bun run verify:dist
+
+      - name: Upload Chrome ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-extension
+          path: .output/hacker-news-ui-*-chrome.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Firefox ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firefox-extension
+          path: .output/hacker-news-ui-*-firefox.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate tag and package version
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          version=$(jq -r '.version' package.json)
+          if [[ ! "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Release tag must be vX.Y.Z, got: $tag" >&2
+            exit 1
+          fi
+          tag_version="${tag#v}"
+          IFS=. read -r major minor patch <<< "$tag_version"
+          for part in "$major" "$minor" "$patch"; do
+            if (( part > 65535 )); then
+              echo "Version component $part exceeds 65535" >&2
+              exit 1
+            fi
+          done
+          if [ "$tag_version" != "$version" ]; then
+            echo "Tag version $tag_version does not match package.json version $version" >&2
+            exit 1
+          fi
+          echo "RELEASE_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Download extension artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: '*-extension'
+          path: release-assets
+          merge-multiple: true
+
+      - name: Verify downloaded assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$RELEASE_VERSION"
+          shopt -s nullglob
+          files=(release-assets/*)
+          if [ "${#files[@]}" -ne 2 ]; then
+            echo "Expected exactly two extension ZIPs, found ${#files[@]}: ${files[*]:-none}" >&2
+            exit 1
+          fi
+          for browser in chrome firefox; do
+            expected="release-assets/hacker-news-ui-${version}-${browser}.zip"
+            matches=(release-assets/*-"${browser}".zip)
+            if [ "${#matches[@]}" -ne 1 ] || [ "${matches[0]}" != "$expected" ]; then
+              echo "Expected exactly one $browser ZIP at $expected, found: ${matches[*]:-none}" >&2
+              exit 1
+            fi
+            test -s "$expected"
+          done
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          version="$RELEASE_VERSION"
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+
+          expected_names=("hacker-news-ui-${version}-chrome.zip" "hacker-news-ui-${version}-firefox.zip")
+          local_paths=("release-assets/${expected_names[0]}" "release-assets/${expected_names[1]}")
+
+          sha256_file() {
+            if command -v sha256sum >/dev/null 2>&1; then
+              sha256sum "$1" | awk '{print $1}'
+            else
+              shasum -a 256 "$1" | awk '{print $1}'
+            fi
+          }
+
+          owner="${GH_REPO%%/*}"
+          repo_name="${GH_REPO##*/}"
+          graphql='query($owner: String!, $name: String!, $tag: String!) { repository(owner: $owner, name: $name) { release(tagName: $tag) { databaseId isDraft } } }'
+
+          lookup_release_id() {
+            if ! gh api graphql -f query="$graphql" -F owner="$owner" -F name="$repo_name" -F tag="$tag" > "$work/lookup.json"; then
+              echo "GitHub API lookup failed; refusing to treat it as an absent release." >&2
+              return 1
+            fi
+            if ! jq -e 'has("data") and ((.errors // []) | length == 0) and (.data.repository != null)' "$work/lookup.json" > /dev/null; then
+              echo "Unexpected GitHub GraphQL response; refusing to treat it as an absent release:" >&2
+              cat "$work/lookup.json" >&2
+              return 1
+            fi
+            jq -r '.data.repository.release.databaseId // empty' "$work/lookup.json"
+          }
+
+          release_id=$(lookup_release_id)
+          if [ -z "$release_id" ]; then
+            echo "No release exists for $tag; creating a draft with generated notes."
+            gh release create "$tag" --repo "$GH_REPO" --draft --verify-tag --generate-notes --title "$tag"
+            release_id=$(lookup_release_id)
+            if [ -z "$release_id" ]; then
+              echo "Draft release for $tag was not found after creation; stopping for manual recovery." >&2
+              exit 1
+            fi
+          fi
+
+          fetch_release() {
+            if ! gh api "repos/$GH_REPO/releases/$release_id" > "$work/release.json"; then
+              echo "Failed to fetch release $release_id from the GitHub API." >&2
+              return 1
+            fi
+            if ! jq -e '
+              (.tag_name | type == "string") and
+              (.draft | type == "boolean") and
+              (.assets | type == "array") and
+              ([.assets[] | ((.name | type == "string") and (.size | type == "number") and (.state | type == "string"))] | all)
+            ' "$work/release.json" > /dev/null; then
+              echo "Unexpected release response for $release_id; refusing to treat it as valid." >&2
+              return 1
+            fi
+            if [ "$(jq -r '.tag_name' "$work/release.json")" != "$tag" ]; then
+              echo "Release $release_id does not belong to tag $tag; stopping for manual recovery." >&2
+              return 1
+            fi
+          }
+
+          asset_count() {
+            local count
+            if ! count=$(jq -r --arg name "$1" '[.assets[] | select(.name == $name)] | length' "$work/release.json"); then
+              echo "Could not read asset count for $1." >&2
+              return 1
+            fi
+            if [[ ! "$count" =~ ^[0-9]+$ ]]; then
+              echo "Invalid asset count '$count' for $1." >&2
+              return 1
+            fi
+            printf '%s\n' "$count"
+          }
+
+          verify_asset_content() {
+            local name="$1"
+            local local_file="$2"
+            local local_digest remote_digest asset_id remote_copy
+            local_digest=$(sha256_file "$local_file")
+            if ! remote_digest=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .digest // ""' "$work/release.json"); then
+              echo "Could not read digest for $name." >&2
+              return 1
+            fi
+            if [[ "$remote_digest" == sha256:* && "${remote_digest#sha256:}" == "$local_digest" ]]; then
+              return 0
+            fi
+            if ! asset_id=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .id // empty' "$work/release.json"); then
+              echo "Could not read asset id for $name." >&2
+              return 1
+            fi
+            if [[ ! "$asset_id" =~ ^[0-9]+$ ]]; then
+              echo "Invalid asset id '$asset_id' for $name." >&2
+              return 1
+            fi
+            remote_copy="$work/remote-$name"
+            if ! gh api "repos/$GH_REPO/releases/assets/$asset_id" -H "Accept: application/octet-stream" > "$remote_copy"; then
+              echo "Could not download existing asset $name for verification." >&2
+              return 1
+            fi
+            if [ ! -s "$remote_copy" ]; then
+              echo "Downloaded existing asset $name is empty; refusing to reuse it." >&2
+              return 1
+            fi
+            if ! bash scripts/verify-release-asset.sh "$local_file" "$remote_copy"; then
+              echo "Asset $name does not match the local build contents; refusing to reuse or overwrite it." >&2
+              return 1
+            fi
+          }
+
+          verify_existing_assets() {
+            while IFS= read -r name; do
+              case "$name" in
+                "${expected_names[0]}"|"${expected_names[1]}") ;;
+                *)
+                  echo "Unexpected asset '$name' on release $tag; refusing to modify it." >&2
+                  return 1
+                  ;;
+              esac
+            done < <(jq -r '.assets[].name' "$work/release.json")
+
+            for i in "${!expected_names[@]}"; do
+              local name="${expected_names[$i]}"
+              local local_file="${local_paths[$i]}"
+              local local_size count remote_size remote_state
+              local_size=$(wc -c < "$local_file" | tr -d '[:space:]')
+              if ! count=$(asset_count "$name"); then
+                return 1
+              fi
+              if [ "$count" -gt 1 ]; then
+                echo "Duplicate assets named $name on release $tag; stopping for manual recovery." >&2
+                return 1
+              fi
+              if [ "$count" -eq 1 ]; then
+                if ! remote_size=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .size' "$work/release.json"); then
+                  echo "Could not read size for $name." >&2
+                  return 1
+                fi
+                if ! remote_state=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .state // ""' "$work/release.json"); then
+                  echo "Could not read state for $name." >&2
+                  return 1
+                fi
+                if [ "$remote_size" != "$local_size" ] || [ "$remote_state" != "uploaded" ]; then
+                  echo "Asset conflict for $name: remote size=$remote_size state=$remote_state, local size=$local_size; refusing to overwrite." >&2
+                  return 1
+                fi
+                if ! verify_asset_content "$name" "$local_file"; then
+                  return 1
+                fi
+              fi
+            done
+          }
+
+          require_complete_assets() {
+            for i in "${!expected_names[@]}"; do
+              local name="${expected_names[$i]}"
+              local count
+              if ! count=$(asset_count "$name"); then
+                return 1
+              fi
+              if [ "$count" -ne 1 ]; then
+                echo "Missing asset $name on release $tag." >&2
+                return 1
+              fi
+            done
+          }
+
+          upload_missing_assets() {
+            for i in "${!expected_names[@]}"; do
+              local name="${expected_names[$i]}"
+              local local_file="${local_paths[$i]}"
+              local count
+              if ! count=$(asset_count "$name"); then
+                return 1
+              fi
+              if [ "$count" -eq 0 ]; then
+                echo "Uploading $name to draft release $tag."
+                if ! gh release upload "$tag" "$local_file" --repo "$GH_REPO"; then
+                  echo "Upload failed for $name; draft release $tag remains for a safe rerun." >&2
+                  return 1
+                fi
+              fi
+            done
+          }
+
+          fetch_release
+          is_draft=$(jq -r '.draft' "$work/release.json")
+          if ! verify_existing_assets; then
+            echo "Recovery: inspect https://github.com/$GH_REPO/releases/tag/$tag and resolve the conflict manually; do not overwrite published assets." >&2
+            exit 1
+          fi
+
+          if [ "$is_draft" = "true" ]; then
+            upload_missing_assets
+            fetch_release
+            if [ "$(jq -r '.draft' "$work/release.json")" != "true" ]; then
+              echo "Release $tag is no longer a draft; stopping for manual recovery." >&2
+              exit 1
+            fi
+            verify_existing_assets
+            if ! require_complete_assets; then
+              echo "Draft release $tag is incomplete after uploads; rerun this workflow after fixing the failure." >&2
+              exit 1
+            fi
+            gh release edit "$tag" --repo "$GH_REPO" --draft=false --verify-tag
+            echo "Published release $tag with Chrome and Firefox ZIP assets."
+          else
+            if ! require_complete_assets; then
+              echo "Published release $tag is missing expected assets and will not be modified." >&2
+              echo "Recovery: repair or re-upload the missing assets manually, or publish a new version." >&2
+              exit 1
+            fi
+            echo "Published release $tag already has both expected assets; nothing to do."
+          fi
