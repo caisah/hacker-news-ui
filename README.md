@@ -5,7 +5,6 @@ Chrome (MV3) and Firefox (MV2) browser extension that adds a dark theme and read
 ## Requirements
 
 - Bun 1.5.0
-- Node.js 24 (for type-aware Oxlint config)
 - Git
 
 ## Setup
