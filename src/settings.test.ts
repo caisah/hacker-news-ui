@@ -28,6 +28,7 @@ describe('sanitizeSettings', () => {
     const custom: Settings = {
       dark: false,
       original: true,
+      tooltips: true,
       background: 'espresso',
       font: 'georgia',
       textSize: 21,
@@ -45,6 +46,12 @@ describe('sanitizeSettings', () => {
       discuss: false,
       hide: false,
       comments: false,
+      commentUpvotes: false,
+      commentName: false,
+      commentTime: false,
+      commentNext: false,
+      commentPrevious: false,
+      commentCollapse: false,
     };
     const stored = Object.fromEntries(SETTING_KEYS.map((key) => [key, custom[key]]));
     expect(sanitizeSettings(stored)).toEqual(custom);
@@ -74,7 +81,13 @@ describe('sanitizeSettings', () => {
     expect(NUMERIC_SETTINGS.pageWidth.max).toBe(100);
   });
 
-  test('defaults detail visibility to enabled and rejects invalid toggles', () => {
+  test('defaults tooltips to disabled and rejects invalid toggles', () => {
+    expect(DEFAULT_SETTINGS.tooltips).toBe(false);
+    expect(sanitizeSettings({ tooltips: true }).tooltips).toBe(true);
+    expect(sanitizeSettings({ tooltips: 'yes' }).tooltips).toBe(false);
+  });
+
+  test('defaults detail and comment visibility to enabled and rejects invalid toggles', () => {
     for (const key of VISIBILITY_KEYS) {
       expect(DEFAULT_SETTINGS[key]).toBe(true);
       expect(sanitizeSettings({ [key]: false })[key]).toBe(false);

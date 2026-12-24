@@ -26,7 +26,7 @@ export const NUMERIC_KEYS = [
 
 export type NumericKey = (typeof NUMERIC_KEYS)[number];
 
-export const VISIBILITY_KEYS = [
+export const DETAIL_VISIBILITY_KEYS = [
   'upvotes',
   'rank',
   'upvoteButton',
@@ -39,9 +39,27 @@ export const VISIBILITY_KEYS = [
   'comments',
 ] as const;
 
+export type DetailVisibilityKey = (typeof DETAIL_VISIBILITY_KEYS)[number];
+
+export const COMMENT_VISIBILITY_KEYS = [
+  'commentUpvotes',
+  'commentName',
+  'commentTime',
+  'commentNext',
+  'commentPrevious',
+  'commentCollapse',
+] as const;
+
+export type CommentVisibilityKey = (typeof COMMENT_VISIBILITY_KEYS)[number];
+
+export const VISIBILITY_KEYS = [
+  ...DETAIL_VISIBILITY_KEYS,
+  ...COMMENT_VISIBILITY_KEYS,
+] as const;
+
 export type VisibilityKey = (typeof VISIBILITY_KEYS)[number];
 
-export const VISIBILITY_LABELS: Record<VisibilityKey, string> = {
+export const DETAIL_VISIBILITY_LABELS: Record<DetailVisibilityKey, string> = {
   upvotes: 'Upvotes',
   rank: 'Rank',
   upvoteButton: 'Upvote button',
@@ -52,6 +70,15 @@ export const VISIBILITY_LABELS: Record<VisibilityKey, string> = {
   discuss: 'Discuss',
   hide: 'Hide',
   comments: 'Comments',
+};
+
+export const COMMENT_VISIBILITY_LABELS: Record<CommentVisibilityKey, string> = {
+  commentUpvotes: 'Upvotes',
+  commentName: 'Name',
+  commentTime: 'Time',
+  commentNext: 'Next',
+  commentPrevious: 'Previous',
+  commentCollapse: 'Collapse',
 };
 
 export const NUMERIC_SETTINGS: Record<
@@ -68,6 +95,7 @@ export const NUMERIC_SETTINGS: Record<
 export type Settings = {
   dark: boolean;
   original: boolean;
+  tooltips: boolean;
   background: BackgroundId;
   font: FontId;
   textSize: number;
@@ -80,6 +108,7 @@ export type Settings = {
 export const SETTING_KEYS = [
   'dark',
   'original',
+  'tooltips',
   'background',
   'font',
   'textSize',
@@ -95,9 +124,10 @@ export type SettingKey = (typeof SETTING_KEYS)[number];
 export const DEFAULT_SETTINGS: Settings = {
   dark: true,
   original: false,
+  tooltips: false,
   background: 'graphite',
   font: 'system',
-  textSize: 16,
+  textSize: 18,
   letterSpacing: 0,
   paragraphSpacing: 0.8,
   lineSpacing: 1.5,
@@ -112,6 +142,12 @@ export const DEFAULT_SETTINGS: Settings = {
   discuss: true,
   hide: true,
   comments: true,
+  commentUpvotes: true,
+  commentName: true,
+  commentTime: true,
+  commentNext: true,
+  commentPrevious: true,
+  commentCollapse: true,
 };
 
 const isBackgroundId = (value: unknown): value is BackgroundId =>
@@ -146,6 +182,7 @@ type SettingValidator = { [K in SettingKey]: (value: unknown) => Settings[K] };
 const SETTING_VALIDATORS: SettingValidator = {
   dark: (value) => parseBoolean(value, DEFAULT_SETTINGS.dark),
   original: (value) => parseBoolean(value, DEFAULT_SETTINGS.original),
+  tooltips: (value) => parseBoolean(value, DEFAULT_SETTINGS.tooltips),
   background: (value) => (isBackgroundId(value) ? value : DEFAULT_SETTINGS.background),
   font: (value) => (isFontId(value) ? value : DEFAULT_SETTINGS.font),
   textSize: (value) => parseNumeric('textSize', value),
@@ -163,6 +200,12 @@ const SETTING_VALIDATORS: SettingValidator = {
   discuss: (value) => parseBoolean(value, DEFAULT_SETTINGS.discuss),
   hide: (value) => parseBoolean(value, DEFAULT_SETTINGS.hide),
   comments: (value) => parseBoolean(value, DEFAULT_SETTINGS.comments),
+  commentUpvotes: (value) => parseBoolean(value, DEFAULT_SETTINGS.commentUpvotes),
+  commentName: (value) => parseBoolean(value, DEFAULT_SETTINGS.commentName),
+  commentTime: (value) => parseBoolean(value, DEFAULT_SETTINGS.commentTime),
+  commentNext: (value) => parseBoolean(value, DEFAULT_SETTINGS.commentNext),
+  commentPrevious: (value) => parseBoolean(value, DEFAULT_SETTINGS.commentPrevious),
+  commentCollapse: (value) => parseBoolean(value, DEFAULT_SETTINGS.commentCollapse),
 };
 
 const assignSetting = <K extends SettingKey>(

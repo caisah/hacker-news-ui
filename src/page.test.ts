@@ -14,7 +14,7 @@ describe('pageOverrides', () => {
         'data-hnui-font': 'system',
       },
       variables: {
-        '--hnui-text-size': '16px',
+        '--hnui-text-size': '18px',
         '--hnui-letter-spacing': '0em',
         '--hnui-paragraph-spacing': '0.8em',
         '--hnui-line-spacing': '1.5',
@@ -31,7 +31,7 @@ describe('pageOverrides', () => {
         'data-hnui-font': 'georgia',
       },
       variables: {
-        '--hnui-text-size': '16px',
+        '--hnui-text-size': '18px',
         '--hnui-letter-spacing': '0em',
         '--hnui-paragraph-spacing': '0.8em',
         '--hnui-line-spacing': '1.5',
@@ -52,6 +52,20 @@ describe('pageOverrides', () => {
       pageOverrides({ ...DEFAULT_SETTINGS, rank: false, flag: false, hide: false, comments: false })
         .attributes['data-hnui-hide'],
     ).toBe('rank flag hide comments');
+  });
+
+  test('serializes disabled comment details into the hide token list', () => {
+    expect(
+      pageOverrides({
+        ...DEFAULT_SETTINGS,
+        commentUpvotes: false,
+        commentName: false,
+        commentTime: false,
+        commentNext: false,
+        commentPrevious: false,
+        commentCollapse: false,
+      }).attributes['data-hnui-hide'],
+    ).toBe('commentUpvotes commentName commentTime commentNext commentPrevious commentCollapse');
   });
 
   test('serializes min and max numeric values with CSS units', () => {
@@ -121,7 +135,7 @@ describe('applyPageSettings', () => {
       ['data-hnui-font', 'system'],
     ]);
     expect([...fixture.variables]).toEqual([
-      ['--hnui-text-size', '16px'],
+      ['--hnui-text-size', '18px'],
       ['--hnui-letter-spacing', '0em'],
       ['--hnui-paragraph-spacing', '0.8em'],
       ['--hnui-line-spacing', '1.5'],

@@ -5,11 +5,12 @@
 html[data-hnui-theme] {
   --hnui-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --hnui-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-  --hnui-text-size: 16px;
+  --hnui-text-size: 18px;
   --hnui-letter-spacing: 0em;
   --hnui-paragraph-spacing: 0.8em;
   --hnui-line-spacing: 1.5;
   --hnui-page-width: 85%;
+  --hnui-field-border: #7b8490;
 }
 
 html[data-hnui-theme][data-hnui-font='verdana'] {
@@ -30,7 +31,7 @@ html[data-hnui-theme] body,
 html[data-hnui-theme] table,
 html[data-hnui-theme] td {
   font-family: var(--hnui-font, system-ui, sans-serif);
-  font-size: var(--hnui-text-size, 16px);
+  font-size: var(--hnui-text-size, 18px);
   letter-spacing: var(--hnui-letter-spacing, 0em);
   line-height: var(--hnui-line-spacing, 1.5);
 }
@@ -166,7 +167,7 @@ html[data-hnui-theme] pre {
   overflow-x: auto;
   white-space: pre;
   padding: 8px;
-  border-radius: 6px;
+  border-radius: 12px;
 }
 
 html[data-hnui-theme] textarea {
@@ -197,7 +198,6 @@ html[data-hnui-theme]:not([data-hnui-dark]) {
   color-scheme: light;
   --hnui-bg: #f6f6ef;
   --hnui-surface: #ffffff;
-  --hnui-border: #7b838c;
   --hnui-hairline: rgb(31 35 40 / 0.16);
   --hnui-text: #454d57;
   --hnui-text-muted: #646b76;
@@ -205,7 +205,17 @@ html[data-hnui-theme]:not([data-hnui-dark]) {
   --hnui-visited: #7d58a1;
   --hnui-accent: #ff6600;
   --hnui-accent-soft: #a63d00;
+  --hnui-on-accent: #1b1b1b;
+  --hnui-on-accent-muted: #4a1c00;
+  --hnui-button-border: rgb(31 35 40 / 0.2);
+  --hnui-button-border-hover: rgb(31 35 40 / 0.32);
+  --hnui-error: #b42318;
+  --hnui-card-shadow: 0 14px 36px rgb(0 0 0 / 0.16);
   --hnui-link-hover-bg: rgb(31 35 40 / 0.06);
+  --hnui-sitestr-hover: #454d57;
+  --hnui-sitestr-hover-bg: #ffffff;
+  --hnui-name-saturation: 45%;
+  --hnui-name-lightness: 32%;
   background-color: var(--hnui-bg);
   color: var(--hnui-text);
 }
@@ -213,34 +223,40 @@ html[data-hnui-theme]:not([data-hnui-dark]) {
 html[data-hnui-theme]:not([data-hnui-dark])[data-hnui-bg='ink'] {
   --hnui-bg: #f2f4f8;
   --hnui-surface: #ffffff;
-  --hnui-border: #727b86;
 }
 
 html[data-hnui-theme]:not([data-hnui-dark])[data-hnui-bg='slate'] {
   --hnui-bg: #eaf0f6;
   --hnui-surface: #ffffff;
-  --hnui-border: #74808d;
 }
 
 html[data-hnui-theme]:not([data-hnui-dark])[data-hnui-bg='espresso'] {
   --hnui-bg: #f5ebe3;
   --hnui-surface: #fffaf5;
-  --hnui-border: #82736a;
 }
 
 html[data-hnui-theme][data-hnui-dark] {
   color-scheme: dark;
   --hnui-bg: #18191b;
   --hnui-surface: #232529;
-  --hnui-border: #7a828e;
   --hnui-hairline: rgb(255 255 255 / 0.14);
   --hnui-text: #cfd6dd;
-  --hnui-text-muted: #828b96;
+  --hnui-text-muted: #919aa5;
   --hnui-link: #cfd6dd;
   --hnui-visited: #c3a7e6;
   --hnui-accent: #ff6600;
   --hnui-accent-soft: #ff9a4d;
+  --hnui-on-accent: #1b1b1b;
+  --hnui-on-accent-muted: #4a1c00;
+  --hnui-button-border: rgb(255 255 255 / 0.22);
+  --hnui-button-border-hover: rgb(255 255 255 / 0.34);
+  --hnui-error: #ff8a80;
+  --hnui-card-shadow: 0 14px 36px rgb(0 0 0 / 0.36);
   --hnui-link-hover-bg: rgb(255 255 255 / 0.07);
+  --hnui-sitestr-hover: #18191b;
+  --hnui-sitestr-hover-bg: #cfd6dd;
+  --hnui-name-saturation: 55%;
+  --hnui-name-lightness: 78%;
   background-color: var(--hnui-bg);
   color: var(--hnui-text);
 }
@@ -248,19 +264,16 @@ html[data-hnui-theme][data-hnui-dark] {
 html[data-hnui-theme][data-hnui-dark][data-hnui-bg='ink'] {
   --hnui-bg: #111318;
   --hnui-surface: #1a1c22;
-  --hnui-border: #737b86;
 }
 
 html[data-hnui-theme][data-hnui-dark][data-hnui-bg='slate'] {
   --hnui-bg: #1c222b;
   --hnui-surface: #252d38;
-  --hnui-border: #7a828e;
 }
 
 html[data-hnui-theme][data-hnui-dark][data-hnui-bg='espresso'] {
   --hnui-bg: #211b18;
   --hnui-surface: #2c2420;
-  --hnui-border: #7f7872;
 }
 
 html[data-hnui-theme] body,
@@ -295,7 +308,6 @@ html[data-hnui-theme] a:hover {
 html[data-hnui-theme] a:focus-visible {
   outline: 2px solid var(--hnui-accent-soft);
   outline-offset: 2px;
-  border-radius: 2px;
 }
 
 /* Muted metadata and footer */
@@ -323,6 +335,23 @@ html[data-hnui-theme] .yclinks a:visited {
   color: var(--hnui-text-muted);
 }
 
+/* Comment author names get a stable pastel color per name, excluding green hues that signal the OP. */
+html[data-hnui-theme] .comhead a:where(.hnui-comment-name) {
+  color: hsl(
+    var(--hnui-name-hue, 205)
+    var(--hnui-name-saturation, 55%)
+    var(--hnui-name-lightness, 78%)
+  );
+}
+
+html[data-hnui-theme] .comhead a:where(.hnui-comment-name):visited {
+  color: hsl(
+    var(--hnui-name-hue, 205)
+    var(--hnui-name-saturation, 55%)
+    var(--hnui-name-lightness, 78%)
+  );
+}
+
 html[data-hnui-theme] #hnmain tr.athing.submission > td.title:first-child {
   box-sizing: border-box;
   width: 36px;
@@ -338,6 +367,11 @@ html[data-hnui-theme] #hnmain .rank {
   font-size: 0.78em;
   font-weight: 500;
   line-height: 1;
+}
+
+/* Comments page story rows have an empty rank cell; let the vote cell start the row */
+html[data-hnui-theme][op='item'] #hnmain tr.athing.submission > td.title:first-child {
+  display: none;
 }
 
 html[data-hnui-theme] .subtext .score {
@@ -367,6 +401,13 @@ html[data-hnui-theme] #hnmain :is(
     tr.athing.submission:has(+ tr:not(.athing):not(.spacer):hover)
   ) > td:first-child {
   border-top-left-radius: 10px;
+}
+
+html[data-hnui-theme] #hnmain :is(
+    tr.athing.submission:hover,
+    tr.athing.submission.hnui-hovered,
+    tr.athing.submission:has(+ tr:not(.athing):not(.spacer):hover)
+  ) > td:first-child[rowspan] {
   border-bottom-left-radius: 10px;
 }
 
@@ -394,6 +435,42 @@ html[data-hnui-theme] #hnmain :is(
   border-bottom-right-radius: 10px;
 }
 
+/* When Rank is hidden, the vote cell becomes the left edge of the highlight */
+html[data-hnui-theme][data-hnui-hide~='rank'] #hnmain :is(
+    tr.athing.submission:hover,
+    tr.athing.submission.hnui-hovered,
+    tr.athing.submission:has(+ tr:not(.athing):not(.spacer):hover)
+  ) > td.votelinks {
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+/* Job rows have no vote cell, so the spacer after the hidden rank starts the highlight */
+html[data-hnui-theme][data-hnui-hide~='rank'] #hnmain :is(
+    tr.athing.submission:hover,
+    tr.athing.submission.hnui-hovered,
+    tr.athing.submission:has(+ tr:not(.athing):not(.spacer):hover)
+  ) > td:nth-child(2):not(.votelinks) {
+  border-top-left-radius: 10px;
+}
+
+/* When Rank and Upvote button are both hidden, title and subtext cells form the left edge */
+html[data-hnui-theme][data-hnui-hide~='rank'][data-hnui-hide~='upvoteButton'] #hnmain :is(
+    tr.athing.submission:has(> td.votelinks):hover,
+    tr.athing.submission:has(> td.votelinks).hnui-hovered,
+    tr.athing.submission:has(> td.votelinks):has(+ tr:not(.athing):not(.spacer):hover)
+  ) > td.title:last-child {
+  border-top-left-radius: 10px;
+}
+
+html[data-hnui-theme][data-hnui-hide~='rank'][data-hnui-hide~='upvoteButton'] #hnmain :is(
+    tr.athing.submission:hover + tr:has(> td.subtext),
+    tr.athing.submission.hnui-hovered + tr:has(> td.subtext),
+    tr.athing.submission + tr:has(> td.subtext):hover
+  ) > td.subtext {
+  border-bottom-left-radius: 10px;
+}
+
 /* Extend the submission hover background outside the block without moving rows */
 html[data-hnui-theme] #hnmain :is(
     tr.athing.submission:hover,
@@ -407,7 +484,7 @@ html[data-hnui-theme] #hnmain :is(
     tr.athing.submission:hover,
     tr.athing.submission.hnui-hovered,
     tr.athing.submission:has(+ tr:not(.athing):not(.spacer):hover)
-  ) > td:not(:last-child) {
+  ) > td[rowspan] {
   box-shadow:
     0 -6px 0 0 var(--hnui-link-hover-bg),
     0 6px 0 0 var(--hnui-link-hover-bg);
@@ -417,8 +494,17 @@ html[data-hnui-theme] #hnmain :is(
     tr.athing.submission:hover + tr:has(> td.subtext),
     tr.athing.submission.hnui-hovered + tr:has(> td.subtext),
     tr.athing.submission + tr:has(> td.subtext):hover
-  ) > td:last-child {
+  ) > td {
   box-shadow: 0 6px 0 0 var(--hnui-link-hover-bg);
+}
+
+/* Item page topic table: no row hover highlight on the topic block */
+html[data-hnui-theme] #hnmain .fatitem tr.athing.submission:hover > td,
+html[data-hnui-theme] #hnmain .fatitem tr.athing.submission:hover + tr > td,
+html[data-hnui-theme] #hnmain .fatitem tr.athing.submission + tr:hover > td,
+html[data-hnui-theme] #hnmain .fatitem tr.athing.submission:has(+ tr:hover) > td {
+  background-color: transparent !important;
+  box-shadow: none !important;
 }
 
 /* Comment depth progression, all readable on every preset */
@@ -462,33 +548,51 @@ html[data-hnui-theme][data-hnui-dark] .cdd {
   color: #949fa9;
 }
 
-/* Clean prose links: accent color at rest, subtle hover highlight */
+/* Clean prose links: comments in the base link color with a persistent underline, story text in the accent */
 html[data-hnui-theme] .hnmore {
   text-decoration: none;
 }
 
 html[data-hnui-theme] .comment a,
-html[data-hnui-theme] .commtext a,
+html[data-hnui-theme] .commtext a {
+  color: var(--hnui-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 html[data-hnui-theme] .toptext a,
-html[data-hnui-theme] .default p a {
+html[data-hnui-theme] .default:not(:has(.comment)) p a {
   color: var(--hnui-accent-soft);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 html[data-hnui-theme] .comment a:visited,
 html[data-hnui-theme] .commtext a:visited,
 html[data-hnui-theme] .toptext a:visited,
-html[data-hnui-theme] .default p a:visited {
+html[data-hnui-theme] .default:not(:has(.comment)) p a:visited {
   color: var(--hnui-visited);
+}
+
+html[data-hnui-theme] .reply p a,
+html[data-hnui-theme] .reply p a:visited {
+  color: var(--hnui-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+html[data-hnui-theme] .comment a:hover,
+html[data-hnui-theme] .commtext a:hover {
+  color: var(--hnui-link);
+  background-color: var(--hnui-link-hover-bg);
+  border-radius: 3px;
 }
 
 html[data-hnui-theme] .subtext a:hover,
 html[data-hnui-theme] .comhead a:hover,
 html[data-hnui-theme] .yclinks a:hover,
-html[data-hnui-theme] .comment a:hover,
-html[data-hnui-theme] .commtext a:hover,
 html[data-hnui-theme] .toptext a:hover,
-html[data-hnui-theme] .default p a:hover {
+html[data-hnui-theme] .default:not(:has(.comment)) p a:hover {
   color: var(--hnui-accent-soft);
   background-color: var(--hnui-link-hover-bg);
   border-radius: 3px;
@@ -498,6 +602,22 @@ html[data-hnui-theme] .titleline a:hover,
 html[data-hnui-theme] .titleline .comhead a:hover {
   color: var(--hnui-link);
   background-color: transparent;
+}
+
+/* Item page topic header: keep title and action colors stable on hover */
+html[data-hnui-theme] .fatitem .titleline a:hover {
+  color: var(--hnui-link);
+}
+
+html[data-hnui-theme] .fatitem .titleline a:visited:hover {
+  color: var(--hnui-visited);
+}
+
+html[data-hnui-theme] .titleline .sitebit:hover .sitestr,
+html[data-hnui-theme] .titleline .sitebit a:focus-visible .sitestr {
+  color: var(--hnui-sitestr-hover);
+  background-color: var(--hnui-sitestr-hover-bg);
+  border-radius: 3px;
 }
 
 /* Modern header and generous spacing */
@@ -564,6 +684,70 @@ html[data-hnui-theme] #hnmain .comhead {
   padding-bottom: 3px;
 }
 
+/* Keep the comment header tight against its body */
+html[data-hnui-theme] .comtr .default > br {
+  display: none;
+}
+
+html[data-hnui-theme] .comtr .default > div:first-child {
+  margin-bottom: 0 !important;
+}
+
+/* Comment upvote arrow sits on the author line, not mid-comment */
+html[data-hnui-theme] #hnmain tr.athing.comtr .votelinks {
+  vertical-align: top;
+}
+
+/* Best effort: 49px matches the default comhead height driven by the 44px nav icons; at large text sizes the arrow centers near the author line rather than exactly. */
+html[data-hnui-theme] #hnmain tr.athing.comtr .votelinks center {
+  min-height: 0;
+  height: 49px;
+}
+
+/* Rows without nav icons (like the parent comment on the reply page) keep a short comhead */
+html[data-hnui-theme] #hnmain tr.athing.comtr:not(:has(.hnui-nav-icon)) .votelinks center {
+  height: 25px;
+}
+
+/* Reply page parent comment (no .comtr class): same author-line alignment as comments */
+html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead) td.votelinks {
+  vertical-align: top;
+}
+
+html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead) td.votelinks center {
+  min-height: 0;
+  height: 25px;
+}
+
+/* /newcomments: comheads with action icons are taller, so center the arrow on the author line */
+html[data-hnui-theme][op='newcomments'] #hnmain tr.athing:not(.comtr):not(:has(.comtr)):has(td.default .comhead):not(:has(.hnui-action-icon)) td.votelinks center {
+  height: 23px;
+}
+
+html[data-hnui-theme][op='newcomments'] #hnmain tr.athing:not(.comtr):not(:has(.comtr)):has(td.default .comhead):has(.hnui-action-icon) td.votelinks center {
+  height: 28px;
+}
+
+/* Comment upvote arrow only shows when the comment row is hovered or focused */
+@media (hover: hover) {
+  html[data-hnui-theme] #hnmain tr.athing.comtr .votelinks,
+  html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead) td.votelinks {
+    opacity: 0;
+  }
+
+  html[data-hnui-theme] #hnmain tr.athing.comtr:hover .votelinks,
+  html[data-hnui-theme] #hnmain tr.athing.comtr:focus-within .votelinks,
+  html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead):hover td.votelinks,
+  html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead):focus-within td.votelinks,
+  html[data-hnui-theme] #hnmain tr.athing.comtr:has(.hnui-voted) .votelinks,
+  html[data-hnui-theme] #hnmain tr.athing.comtr:has(td.votelinks.nosee) .votelinks,
+  html[data-hnui-theme] #hnmain tr.athing.comtr:has(.votelinks.nosee) .votelinks,
+  html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead):has(.hnui-voted) td.votelinks,
+  html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead):has(td.votelinks.nosee) td.votelinks {
+    opacity: 1;
+  }
+}
+
 html[data-hnui-theme] .yclinks {
   display: inline-flex;
   flex-wrap: wrap;
@@ -592,6 +776,33 @@ html[data-hnui-theme] .navs {
   column-gap: 6px;
 }
 
+html[data-hnui-theme] .comtr .navs .hnui-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  box-sizing: border-box;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  color: var(--hnui-text-muted);
+  line-height: 1;
+}
+
+html[data-hnui-theme] .comtr .navs .hnui-nav-icon:hover {
+  color: var(--hnui-accent-soft);
+  background-color: var(--hnui-link-hover-bg);
+}
+
+/* HN's click handler reads className, which throws for SVG targets; keep clicks on the anchor. */
+html[data-hnui-theme] .comtr .navs .hnui-nav-svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
 html[data-hnui-theme] .yclinks a {
   display: inline-block;
   padding: 4px 8px;
@@ -599,19 +810,31 @@ html[data-hnui-theme] .yclinks a {
 }
 
 html[data-hnui-theme] .morelink {
-  display: inline-block;
-  padding: 6px 16px;
-  border: 1px solid var(--hnui-border);
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--hnui-button-border);
+  border-radius: 12px;
   background-color: var(--hnui-surface);
-  color: var(--hnui-link);
-  line-height: 1.3;
+  color: var(--hnui-text);
+  font-size: 0.95em;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.16);
+}
+
+html[data-hnui-theme] .morelink:visited {
+  color: var(--hnui-text);
 }
 
 html[data-hnui-theme] .morelink:hover {
-  border-color: var(--hnui-accent-soft);
-  background-color: var(--hnui-link-hover-bg);
-  color: var(--hnui-link);
+  background-color: var(--hnui-surface);
+  color: var(--hnui-accent-soft);
+  border-color: var(--hnui-button-border-hover);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.24);
 }
 
 html[data-hnui-theme] .subline .hnui-action-icon,
@@ -619,10 +842,11 @@ html[data-hnui-theme] .comhead .hnui-action-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border-radius: 7px;
+  min-width: 24px;
+  min-height: 24px;
+  margin-inline: -0.35em;
+  padding: 0.45em;
+  border-radius: 8px;
   color: var(--hnui-text-muted);
   background-color: transparent;
   vertical-align: middle;
@@ -630,14 +854,24 @@ html[data-hnui-theme] .comhead .hnui-action-icon {
 
 html[data-hnui-theme] .hnui-action-icon svg {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 1em;
+  height: 1em;
+  pointer-events: none;
 }
 
 html[data-hnui-theme] .subline .hnui-action-icon:hover,
 html[data-hnui-theme] .comhead .hnui-action-icon:hover {
   color: var(--hnui-accent-soft);
   background-color: var(--hnui-link-hover-bg);
+}
+
+html[data-hnui-theme] .subline .hnui-action-icon.hnui-favorited,
+html[data-hnui-theme] .comhead .hnui-action-icon.hnui-favorited {
+  color: var(--hnui-accent-soft);
+}
+
+html[data-hnui-theme] .comhead .hnui-action-icon[data-hnui-action='favorite'] {
+  transform: translateY(2px);
 }
 
 /* Voting */
@@ -651,6 +885,21 @@ html[data-hnui-theme] .votearrow {
   margin: 0 !important;
   background: none !important;
   color: var(--hnui-text-muted);
+}
+
+html[data-hnui-theme][op='newcomments'] .votearrow {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+html[data-hnui-theme] #hnmain tr.athing.submission .votearrow {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+html[data-hnui-theme] #hnmain #bigbox tr.athing.submission .votearrow {
+  width: 30px !important;
+  height: 30px !important;
 }
 
 html[data-hnui-theme] .votelinks {
@@ -708,15 +957,15 @@ html[data-hnui-theme] .pagetop a:visited {
   display: inline-block;
   padding: 5px 9px;
   border-radius: 8px;
-  color: #1b1b1b;
-  font-size: calc(var(--hnui-text-size, 16px) * 0.95);
+  color: var(--hnui-on-accent);
+  font-size: calc(var(--hnui-text-size, 18px) * 0.95);
   line-height: 1.2;
 }
 
 html[data-hnui-theme] .pagetop .hnname a {
   padding-left: 2px;
   padding-right: 10px;
-  font-size: calc(var(--hnui-text-size, 16px) * 1.05);
+  font-size: calc(var(--hnui-text-size, 18px) * 1.05);
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -725,63 +974,110 @@ html[data-hnui-theme] .pagetop font {
   display: block;
   margin-top: 6px;
   padding-left: 2px;
-  color: #4a1c00;
-  font-size: calc(var(--hnui-text-size, 16px) * 0.78);
+  color: var(--hnui-on-accent-muted);
+  font-size: calc(var(--hnui-text-size, 18px) * 0.78);
   font-weight: 500;
   line-height: 1.2;
 }
 
 html[data-hnui-theme] .pagetop a:hover {
-  color: #1b1b1b;
+  color: var(--hnui-on-accent);
   background-color: rgb(0 0 0 / 0.12);
 }
 
 html[data-hnui-theme] .pagetop .topsel a:link,
 html[data-hnui-theme] .pagetop .topsel a:visited {
-  color: #1b1b1b;
+  color: var(--hnui-on-accent);
   background-color: rgb(0 0 0 / 0.1);
   font-weight: 700;
 }
 
 html[data-hnui-theme] .pagetop a:focus-visible {
-  outline: 2px solid #1b1b1b;
+  outline: 2px solid var(--hnui-on-accent);
   outline-offset: 2px;
   border-radius: 8px;
 }
 
 /* Forms */
-html[data-hnui-theme] input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']),
+html[data-hnui-theme] input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']):not([type='reset']),
 html[data-hnui-theme] textarea,
 html[data-hnui-theme] select,
 html[data-hnui-theme] button {
   box-sizing: border-box;
   max-width: 100%;
-  padding: 6px 9px;
-  border: 1px solid var(--hnui-border);
-  border-radius: 10px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--hnui-field-border);
+  border-radius: 12px;
   background-color: var(--hnui-surface);
   color: var(--hnui-text);
 }
 
-html[data-hnui-theme] input[type='submit'],
-html[data-hnui-theme] button,
 html[data-hnui-theme] select {
-  padding: 7px 12px;
+  padding: 9px 34px 9px 12px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--hnui-text) 50%),
+    linear-gradient(135deg, var(--hnui-text) 50%, transparent 50%);
+  background-position:
+    calc(100% - 22px) 50%,
+    calc(100% - 17px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
 }
 
 html[data-hnui-theme] input[type='submit'],
-html[data-hnui-theme] button {
+html[data-hnui-theme] input[type='button'],
+html[data-hnui-theme] input[type='reset'] {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--hnui-button-border);
+  border-radius: 12px;
+  background-color: var(--hnui-surface);
+  color: var(--hnui-text);
+  font-size: 0.95em;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.16);
+  text-transform: capitalize;
   appearance: none;
   cursor: pointer;
 }
 
 html[data-hnui-theme] input[type='submit']:hover,
+html[data-hnui-theme] input[type='button']:hover,
+html[data-hnui-theme] input[type='reset']:hover {
+  background-color: var(--hnui-surface);
+  color: var(--hnui-accent-soft);
+  border-color: var(--hnui-button-border-hover);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.24);
+}
+
+html[data-hnui-theme] button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--hnui-button-border);
+  font-size: 0.95em;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.16);
+  text-transform: capitalize;
+  appearance: none;
+  cursor: pointer;
+}
+
 html[data-hnui-theme] button:hover {
-  border-color: var(--hnui-accent-soft);
+  background-color: var(--hnui-surface);
+  color: var(--hnui-accent-soft);
+  border-color: var(--hnui-button-border-hover);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.24);
 }
 
 html[data-hnui-theme] input[readonly] {
-  border-color: var(--hnui-hairline);
   background-color: var(--hnui-surface);
   color: var(--hnui-text-muted);
 }
@@ -802,18 +1098,32 @@ html[data-hnui-theme] pre {
   border-radius: 8px;
 }
 
-/* Optional page details: removed from flow until the surrounding row is hovered */
+/* Optional submission details: removed from flow until the surrounding row is hovered */
 html[data-hnui-theme][data-hnui-hide~='upvotes'] #hnmain .subtext .score,
 html[data-hnui-theme][data-hnui-hide~='rank'] #hnmain .rank,
-html[data-hnui-theme][data-hnui-hide~='creator'] #hnmain .hnui-creator-label,
+html[data-hnui-theme][data-hnui-hide~='creator'] #hnmain .subline .hnui-creator-label,
 html[data-hnui-theme][data-hnui-hide~='creator'] #hnmain .subline a[href*='user?id='],
-html[data-hnui-theme][data-hnui-hide~='creator'] #hnmain .comhead a[href*='user?id='],
-html[data-hnui-theme][data-hnui-hide~='time'] #hnmain .age,
+html[data-hnui-theme][data-hnui-hide~='time'] #hnmain .subtext .age,
 html[data-hnui-theme][data-hnui-hide~='flag'] #hnmain .hnui-action-icon[data-hnui-action='flag'],
 html[data-hnui-theme][data-hnui-hide~='past'] #hnmain .pagetop a[href$='front'],
+html[data-hnui-theme][data-hnui-hide~='past'] #hnmain .hnui-action-icon[data-hnui-action='past'],
 html[data-hnui-theme][data-hnui-hide~='discuss'] #hnmain .hnui-discuss-link,
 html[data-hnui-theme][data-hnui-hide~='hide'] #hnmain .hnui-action-icon[data-hnui-action='hide'],
 html[data-hnui-theme][data-hnui-hide~='comments'] #hnmain .hnui-comments-link {
+  display: none;
+}
+
+/* Optional comment details: same behavior, scoped to comment rows */
+html[data-hnui-theme][data-hnui-hide~='commentName'] #hnmain .comhead a[href*='user?id='],
+html[data-hnui-theme][data-hnui-hide~='commentTime'] #hnmain .comhead .age,
+html[data-hnui-theme][data-hnui-hide~='commentNext'] #hnmain .comtr .navs .hnui-nav-next,
+html[data-hnui-theme][data-hnui-hide~='commentPrevious'] #hnmain .comtr .navs .hnui-nav-prev,
+html[data-hnui-theme][data-hnui-hide~='commentCollapse'] #hnmain .comtr:not(.coll) .navs .hnui-nav-toggle {
+  display: none;
+}
+
+html[data-hnui-theme][data-hnui-hide~='commentUpvotes'] #hnmain tr.athing.comtr .votelinks > *,
+html[data-hnui-theme][data-hnui-hide~='commentUpvotes'] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead) td.votelinks > * {
   display: none;
 }
 
@@ -834,6 +1144,932 @@ html[data-hnui-theme][data-hnui-hide~='upvoteButton'] #hnmain tr.athing.submissi
   padding-right: 0;
 }
 
-html[data-hnui-theme][data-hnui-hide~='upvoteButton'] #hnmain .votelinks > * {
+html[data-hnui-theme][data-hnui-hide~='upvoteButton'] #hnmain tr.athing.submission .votelinks > * {
   display: none;
+}
+
+/* User profile page */
+html[data-hnui-theme] #hnmain #bigbox:has([data-hnui-profile], [data-hnui-form-page]) > td {
+  padding: 0 12px;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  margin: 8px auto 0;
+  padding: 32px 28px 28px;
+  border: 1px solid var(--hnui-hairline);
+  border-radius: 18px;
+  background-color: var(--hnui-surface);
+  background-image: linear-gradient(
+    180deg,
+    hsl(var(--hnui-profile-hue, 20) 55% 50% / 0.12),
+    transparent 180px
+  );
+  box-shadow: var(--hnui-card-shadow);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] > tbody {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  grid-column: span 3;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] td {
+  display: block;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  font-size: 1em;
+  line-height: inherit;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='user'] {
+  grid-column: 1 / -1;
+  padding-bottom: 8px;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='user'] > td:first-child {
+  display: none;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='user'] > td:last-child {
+  min-width: 0;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='user'] a:link,
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='user'] a:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 100%;
+  color: var(--hnui-text);
+  font-size: 1.55em;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='user'] a:hover {
+  color: var(--hnui-accent-soft);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='created'],
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='karma'],
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='email'],
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='showdead'],
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='noprocrast'],
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='maxvisit'],
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='minaway'],
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='topcolor'],
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='delay'] {
+  padding: 14px 16px;
+  border: 1px solid var(--hnui-hairline);
+  border-radius: 12px;
+  background-color: var(--hnui-bg);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='email'] {
+  grid-column: 1 / -1;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr:is(
+    [data-hnui-field='email'],
+    [data-hnui-field='showdead'],
+    [data-hnui-field='noprocrast'],
+    [data-hnui-field='maxvisit'],
+    [data-hnui-field='minaway'],
+    [data-hnui-field='topcolor'],
+    [data-hnui-field='delay']
+  ) :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr:is(
+    [data-hnui-field='email'],
+    [data-hnui-field='showdead'],
+    [data-hnui-field='noprocrast'],
+    [data-hnui-field='maxvisit'],
+    [data-hnui-field='minaway'],
+    [data-hnui-field='topcolor'],
+    [data-hnui-field='delay']
+  ) select {
+  padding-right: 34px;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-hint] {
+  display: block;
+  grid-column: 1 / -1;
+  padding: 0 2px;
+  color: var(--hnui-text-muted);
+  font-size: 0.82em;
+  line-height: 1.45;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-hint] > td:first-child:not(:last-child) {
+  display: none;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-hint] > td:last-child {
+  display: block;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] {
+  grid-column: 1 / -1;
+  padding: 16px;
+  border: 1px solid var(--hnui-hairline);
+  border-radius: 12px;
+  background-color: var(--hnui-bg);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-empty] {
+  display: none;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr:not([data-hnui-field='user']):not([data-hnui-profile-action]):not([data-hnui-hint]):not([data-hnui-submit]) > td:first-child {
+  color: var(--hnui-text-muted);
+  font-size: 0.74em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='karma'] > td:last-child {
+  color: var(--hnui-accent-soft);
+  font-size: 1.5em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='created'] > td:last-child {
+  color: var(--hnui-text);
+  font-size: 0.95em;
+  line-height: 1.45;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='created'] .age,
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='created'] .age a:link,
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='created'] .age a:visited {
+  color: var(--hnui-text);
+  font-weight: 600;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='created'] .age a:hover {
+  color: var(--hnui-accent-soft);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] .hnui-profile-age {
+  display: inline-block;
+  margin-left: 8px;
+  color: var(--hnui-text-muted);
+  font-size: 0.9em;
+  font-weight: 400;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] > td:last-child {
+  color: var(--hnui-text);
+  font-size: 0.94em;
+  line-height: var(--hnui-line-spacing, 1.5);
+  overflow-wrap: anywhere;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] > td:last-child :is(p, ul, ol, blockquote) {
+  margin: 0 0 0.7em;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] > td:last-child > :last-child {
+  margin-bottom: 0;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] > td:last-child a {
+  color: var(--hnui-accent-soft);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] > td:last-child a:visited {
+  color: var(--hnui-visited);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] > td:last-child a:hover {
+  color: var(--hnui-accent-soft);
+  background-color: var(--hnui-link-hover-bg);
+  border-radius: 3px;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid var(--hnui-field-border);
+  border-radius: 12px;
+  background-color: var(--hnui-surface);
+  line-height: 1.45;
+  resize: vertical;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] br {
+  display: none;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] .age {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.78em;
+  line-height: 1.2;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] .age a:link,
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] .age a:visited {
+  color: var(--hnui-text-muted);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='about'] .age a:hover {
+  color: var(--hnui-accent-soft);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-profile-action] {
+  grid-column: span 2;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile][data-hnui-edit] tr[data-hnui-profile-action] {
+  grid-column: span 3;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile][data-hnui-edit] tr[data-hnui-pair] {
+  grid-column: 1 / -1;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-pair] > td:last-child {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--hnui-text-muted);
+  font-size: calc(var(--hnui-text-size, 18px) * 0.78);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-pair] > td:last-child a:link,
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-pair] > td:last-child a:visited {
+  flex: 1 1 0;
+  font-size: calc(var(--hnui-text-size, 18px) * 0.88);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-profile-action] > td:first-child {
+  display: none;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-profile-action] > td:last-child {
+  display: flex;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-profile-action] a:link,
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-profile-action] a:visited {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--hnui-button-border);
+  border-radius: 12px;
+  background-color: var(--hnui-surface);
+  color: var(--hnui-text);
+  font-size: 0.88em;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.16);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-profile-action] a:hover {
+  border-color: var(--hnui-button-border-hover);
+  background-color: var(--hnui-surface);
+  color: var(--hnui-accent-soft);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.24);
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-profile-action] a:focus-visible {
+  outline: 2px solid var(--hnui-accent-soft);
+  outline-offset: 2px;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-profile-action] u {
+  text-decoration: none;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-profile-action] .hnui-profile-action-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-submit] {
+  display: block;
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-submit] > td {
+  display: none;
+  padding: 0;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-submit] > td:has(input[type='submit']) {
+  display: block;
+  width: 100%;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-submit] input[type='submit'] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid var(--hnui-button-border);
+  border-radius: 12px;
+  background-color: var(--hnui-surface);
+  color: var(--hnui-text);
+  font-family: var(--hnui-font);
+  font-size: 0.95em;
+  font-weight: 600;
+  letter-spacing: 0;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.16);
+  text-transform: capitalize;
+}
+
+html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-submit] input[type='submit']:hover {
+  background-color: var(--hnui-surface);
+  color: var(--hnui-accent-soft);
+  border-color: var(--hnui-button-border-hover);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.24);
+}
+
+@media (max-width: 640px) {
+  html[data-hnui-theme] #hnmain #bigbox:has([data-hnui-profile], [data-hnui-form-page]) > td {
+    padding: 0 4px;
+  }
+
+  html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] {
+    padding: 20px 16px;
+    border-radius: 14px;
+  }
+
+  html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] > tbody {
+    grid-template-columns: 1fr;
+  }
+
+  html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr,
+  html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-profile-action],
+  html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile][data-hnui-edit] tr[data-hnui-profile-action] {
+    grid-column: 1 / -1;
+  }
+
+  html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='user'] a:link,
+  html[data-hnui-theme] #hnmain #bigbox table[data-hnui-profile] tr[data-hnui-field='user'] a:visited {
+    gap: 12px;
+    font-size: 1.35em;
+  }
+
+}
+
+/* Form pages (change password, submit): centered card matching the profile edit form */
+html[data-hnui-theme] [data-hnui-form-page] {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 8px auto 0;
+  padding: 32px 28px 28px;
+  border: 1px solid var(--hnui-hairline);
+  border-radius: 18px;
+  background-color: var(--hnui-surface);
+  background-image: linear-gradient(180deg, rgb(255 102 0 / 0.1), transparent 160px);
+  box-shadow: var(--hnui-card-shadow);
+  color: var(--hnui-text);
+}
+
+html[data-hnui-theme] [data-hnui-form-page]::before {
+  display: block;
+  margin-bottom: 22px;
+  color: var(--hnui-text);
+  font-size: 1.2em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+html[data-hnui-theme] [data-hnui-changepw] {
+  max-width: 520px;
+}
+
+html[data-hnui-theme] [data-hnui-changepw]::before {
+  content: 'Change password';
+}
+
+html[data-hnui-theme] [data-hnui-submit-page] {
+  max-width: 760px;
+}
+
+html[data-hnui-theme] [data-hnui-submit-page]::before {
+  content: 'Submit';
+}
+
+html[data-hnui-theme] [data-hnui-form-page] br {
+  display: none;
+}
+
+html[data-hnui-theme] :is([data-hnui-form-page] table, table[data-hnui-form-page]) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+
+html[data-hnui-theme] :is([data-hnui-form-page] table, table[data-hnui-form-page]) > tbody {
+  display: grid;
+  gap: 14px;
+}
+
+html[data-hnui-theme] :is([data-hnui-form-page] table, table[data-hnui-form-page]) tr {
+  display: block;
+}
+
+html[data-hnui-theme] :is([data-hnui-form-page] table, table[data-hnui-form-page]) td {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1em;
+  line-height: inherit;
+}
+
+html[data-hnui-theme] :is([data-hnui-form-page] table, table[data-hnui-form-page]) td:first-child:not(:last-child) {
+  margin-bottom: 6px;
+  color: var(--hnui-text-muted);
+  font-size: 0.74em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+html[data-hnui-theme] #hnmain [data-hnui-form-page] input:not([type='hidden']):not([type='submit']) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--hnui-field-border);
+  border-radius: 12px;
+  background-color: var(--hnui-bg);
+  color: var(--hnui-text);
+  font-family: var(--hnui-font);
+  font-size: 1em;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+html[data-hnui-theme] #hnmain [data-hnui-form-page] input:not([type='hidden']):not([type='submit']):-webkit-autofill {
+  -webkit-text-fill-color: var(--hnui-text);
+  box-shadow: 0 0 0 100px var(--hnui-bg) inset;
+  caret-color: var(--hnui-text);
+}
+
+html[data-hnui-theme] [data-hnui-form-page] input[type='submit'] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 8px 16px;
+  border: 1px solid var(--hnui-button-border);
+  border-radius: 12px;
+  background-color: var(--hnui-surface);
+  color: var(--hnui-text);
+  font-family: var(--hnui-font);
+  font-size: 0.95em;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.16);
+  text-transform: capitalize;
+}
+
+html[data-hnui-theme] [data-hnui-form-page] > input[type='submit'] {
+  margin-top: 20px;
+}
+
+html[data-hnui-theme] [data-hnui-form-page] input[type='submit']:hover {
+  background-color: var(--hnui-surface);
+  color: var(--hnui-accent-soft);
+  border-color: var(--hnui-button-border-hover);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.24);
+}
+
+html[data-hnui-theme] [data-hnui-submit-page] textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 132px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--hnui-field-border);
+  border-radius: 12px;
+  background-color: var(--hnui-bg);
+  color: var(--hnui-text);
+  font-family: var(--hnui-mono, ui-monospace, monospace);
+  font-size: 0.95em;
+  letter-spacing: 0;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+html[data-hnui-theme] [data-hnui-submit-page] tr:not([data-hnui-submit-field]) > td:first-child:not(:last-child) {
+  display: none;
+}
+
+html[data-hnui-theme] [data-hnui-submit-page] tr[data-hnui-submit-or] > td:last-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--hnui-text-muted);
+  font-size: 0.74em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+html[data-hnui-theme] [data-hnui-submit-page] tr[data-hnui-submit-or] > td:last-child::before,
+html[data-hnui-theme] [data-hnui-submit-page] tr[data-hnui-submit-or] > td:last-child::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background-color: var(--hnui-hairline);
+}
+
+html[data-hnui-theme] [data-hnui-submit-page] tr[data-hnui-submit-or] b {
+  font-weight: inherit;
+}
+
+html[data-hnui-theme] [data-hnui-submit-page] tr[data-hnui-submit-note] > td:last-child {
+  display: block;
+  padding: 0 2px;
+  color: var(--hnui-text-muted);
+  font-size: 0.82em;
+  line-height: 1.45;
+}
+
+html[data-hnui-theme] [data-hnui-submit-page] tr[data-hnui-submit-note] a:link,
+html[data-hnui-theme] [data-hnui-submit-page] tr[data-hnui-submit-note] a:visited {
+  color: var(--hnui-accent-soft);
+}
+
+html[data-hnui-theme] [data-hnui-submit-page] tr[data-hnui-submit-note] a:hover {
+  color: var(--hnui-accent-soft);
+  background-color: var(--hnui-link-hover-bg);
+  border-radius: 3px;
+}
+
+html[data-hnui-theme] [data-hnui-submit-page] tr[data-hnui-submit-spacer] {
+  display: none;
+}
+
+html[data-hnui-theme] [data-hnui-submit-page] tr[data-hnui-submit-action] > td {
+  display: none;
+  padding: 0;
+}
+
+html[data-hnui-theme] [data-hnui-submit-page] tr[data-hnui-submit-action] > td:has(input[type='submit']) {
+  display: block;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  html[data-hnui-theme] [data-hnui-form-page] {
+    padding: 20px 16px;
+    border-radius: 14px;
+  }
+}
+
+/* Login page: centered auth card with brand header */
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(60% 55% at 50% 0%, rgb(255 102 0 / 0.16), transparent 72%),
+    radial-gradient(42% 42% at 100% 100%, rgb(255 102 0 / 0.06), transparent 70%);
+  background-attachment: fixed;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    'brand brand'
+    'loginHeading createHeading'
+    'loginForm createForm'
+    'loginError .'
+    'forgot .';
+  align-items: start;
+  align-content: start;
+  column-gap: clamp(24px, 4vw, 48px);
+  width: clamp(640px, var(--hnui-page-width, 85%), 860px);
+  max-width: calc(100% - 32px);
+  margin: 24px 0;
+  padding: 32px 28px 28px;
+  border: 1px solid var(--hnui-hairline);
+  border-radius: 18px;
+  background-color: var(--hnui-surface);
+  box-shadow: var(--hnui-card-shadow);
+  color: var(--hnui-text);
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body br {
+  display: none;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body::before {
+  content: 'Y' / '';
+  grid-area: brand;
+  align-self: start;
+  justify-self: start;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--hnui-accent);
+  color: var(--hnui-on-accent);
+  font-size: 1.5em;
+  font-weight: 800;
+  line-height: 1;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body::after {
+  content: 'Hacker News' / '';
+  grid-area: brand;
+  align-self: start;
+  justify-self: stretch;
+  margin-bottom: 28px;
+  padding: 0 0 22px 56px;
+  color: var(--hnui-text);
+  font-size: 1.4em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 44px;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > b {
+  display: block;
+  margin: 0 0 16px;
+  color: var(--hnui-text);
+  font-size: 1.2em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > b[data-hnui-login-heading='login'] {
+  grid-area: loginHeading;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > b[data-hnui-login-heading='create'] {
+  grid-area: createHeading;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > form {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > form:nth-of-type(1) {
+  grid-area: loginForm;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > form:nth-of-type(2) {
+  grid-area: createForm;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > form > table {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > form > table > tbody {
+  display: grid;
+  gap: 14px;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > form > table tr {
+  display: block;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > form > table td {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1em;
+  line-height: inherit;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > form > table td:first-child {
+  margin-bottom: 6px;
+  color: var(--hnui-text-muted);
+  font-size: 0.74em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > form input:not([type='hidden']):not([type='submit']) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--hnui-field-border);
+  border-radius: 12px;
+  background-color: var(--hnui-bg);
+  color: var(--hnui-text);
+  font-family: var(--hnui-font);
+  font-size: 1em;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > form input:not([type='hidden']):not([type='submit']):-webkit-autofill {
+  -webkit-text-fill-color: var(--hnui-text);
+  box-shadow: 0 0 0 100px var(--hnui-bg) inset;
+  caret-color: var(--hnui-text);
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > form > input[type='submit'] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 20px;
+  padding: 8px 16px;
+  border: 1px solid var(--hnui-button-border);
+  border-radius: 12px;
+  background-color: var(--hnui-surface);
+  color: var(--hnui-text);
+  font-family: var(--hnui-font);
+  font-size: 0.95em;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.16);
+  text-transform: capitalize;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > form > input[type='submit']:hover {
+  background-color: var(--hnui-surface);
+  color: var(--hnui-accent-soft);
+  border-color: var(--hnui-button-border-hover);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.24);
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body .hnui-login-error {
+  color: var(--hnui-error);
+  font-weight: 600;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > .hnui-login-error {
+  grid-area: loginError;
+  justify-self: start;
+  margin-top: 12px;
+  font-size: 0.88em;
+  line-height: 1.3;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > a[href*='forgot'] {
+  grid-area: forgot;
+  justify-self: start;
+  margin: 14px 0 0 -10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--hnui-link);
+  font-size: 0.88em;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > a[href*='forgot']:hover {
+  color: var(--hnui-accent-soft);
+  background-color: var(--hnui-link-hover-bg);
+}
+
+@media (max-width: 720px) {
+  html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'brand'
+      'loginHeading'
+      'loginForm'
+      'loginError'
+      'forgot'
+      'createHeading'
+      'createForm';
+    width: calc(100% - 24px);
+    max-width: none;
+    margin: 12px 0;
+    padding: 20px 16px;
+    border-radius: 14px;
+  }
+
+  html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body::after {
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    font-size: 1.25em;
+  }
+
+  html[data-hnui-theme][data-hnui-bg]:not(:has(#hnmain)):has(> body > form > input[name='creating']) body > b[data-hnui-login-heading='create'] {
+    margin-top: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-hnui-theme] a,
+  html[data-hnui-theme] .morelink,
+  html[data-hnui-theme] .sitestr,
+  html[data-hnui-theme] .votearrow,
+  html[data-hnui-theme] .votelinks,
+  html[data-hnui-theme] .hnui-nav-icon,
+  html[data-hnui-theme] .hnui-action-icon,
+  html[data-hnui-theme] #hnmain tr.athing.submission > td,
+  html[data-hnui-theme] #hnmain tr.athing.submission + tr:has(> td.subtext) > td {
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      border-radius 150ms ease,
+      box-shadow 150ms ease,
+      opacity 150ms ease,
+      transform 150ms ease;
+  }
+
+  html[data-hnui-theme] button,
+  html[data-hnui-theme] input[type='submit'],
+  html[data-hnui-theme] input[type='button'],
+  html[data-hnui-theme] input[type='reset'] {
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      border-radius 150ms ease,
+      box-shadow 150ms ease,
+      opacity 150ms ease,
+      transform 150ms ease;
+  }
+}
+
+/* Borderless controls still need a visible boundary in forced-colors mode */
+@media (forced-colors: active) {
+  html[data-hnui-theme] :is(
+      input:not([type='checkbox'], [type='radio'], [type='hidden']),
+      textarea,
+      select,
+      button
+    ) {
+    border: 1px solid ButtonText !important;
+  }
+
+  html[data-hnui-theme] select {
+    appearance: auto;
+    -webkit-appearance: auto;
+    background-image: none;
+    padding-right: 12px;
+  }
 }
