@@ -2,26 +2,38 @@ import '../src/page.css';
 import { browser } from 'wxt/browser';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 
+import {
+  actionFromAnchor,
+  favoriteHref,
+  isActionResponseFailed,
+  isSignedInPage,
+} from '../src/actions';
+import type { LinkAction, PageAction } from '../src/actions';
+import { applyChangePassword } from '../src/change-password';
+import { applyCommentNameColors } from '../src/comment-names';
+import { applyCommentNavIcons, refreshCommentNavToggle } from '../src/comment-nav';
+import { isElement, isTextNode, SVG_NS } from '../src/dom';
+import { ICON_PATHS } from '../src/icons';
 import { mountDrawer } from '../src/drawer';
 import type { DrawerController } from '../src/drawer';
+import { applyLoginError } from '../src/login-error';
 import { applyPageSettings, clearPageSettings } from '../src/page';
+import { createGatedApply } from '../src/page-ready';
+import { submissionFromClickedRow } from '../src/row-click';
+import { applySubmitPage } from '../src/submit-page';
 import type { Settings } from '../src/settings';
 import { createStorageSync } from '../src/storage-sync';
 import type { StorageChanges } from '../src/storage-sync';
+import { attachTooltips, setTooltipsEnabled, TOOLTIP_ATTR } from '../src/tooltip';
+import { applyUserProfile } from '../src/user-profile';
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const ROW_HOVER_EXTENSION = 6;
-const isElement = (value: unknown): value is Element =>
-  typeof value === 'object' &&
-  value !== null &&
-  'nodeType' in value &&
-  value.nodeType === 1 &&
-  'closest' in value;
-
-const isTextNode = (value: Node): value is Text => value.nodeType === 3;
 
 const findSubmissionAtPoint = (x: number, y: number): HTMLTableRowElement | null => {
   for (const row of document.querySelectorAll<HTMLTableRowElement>('tr.athing.submission')) {
+    if (row.closest('.fatitem')) {
+      continue;
+    }
     const rowRect = row.getBoundingClientRect();
     let { bottom, left, right } = rowRect;
     const next = row.nextElementSibling;
@@ -50,13 +62,15 @@ const createVoteIcon = (): SVGSVGElement => {
   svg.setAttribute('focusable', 'false');
   svg.classList.add('hnui-vote-icon');
   const path = document.createElementNS(SVG_NS, 'path');
-  path.setAttribute('d', 'M12 4l7 7.5h-4.2V20H9.2v-8.5H5L12 4Z');
+  path.setAttribute('d', ICON_PATHS.upvote);
   path.setAttribute('fill', 'currentColor');
   svg.append(path);
   return svg;
 };
 
-const createActionIcon = (action: 'hide' | 'flag'): SVGSVGElement => {
+type Action = PageAction;
+
+const createActionIcon = (action: Action, favorited = false): SVGSVGElement => {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
@@ -65,16 +79,32 @@ const createActionIcon = (action: 'hide' | 'flag'): SVGSVGElement => {
   const path = document.createElementNS(SVG_NS, 'path');
   if (action === 'hide') {
     path.setAttribute('d', 'M6 6l12 12M18 6 6 18');
+  } else if (action === 'flag') {
+    path.setAttribute('d', ICON_PATHS.flag);
+  } else if (action === 'past') {
+    path.setAttribute('d', 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2');
   } else {
-    path.setAttribute('d', 'M6 3v18M6 4h11l-2.2 4L17 12H6');
+    path.setAttribute('d', ICON_PATHS.star);
   }
-  path.setAttribute('fill', 'none');
+  path.setAttribute('fill', action === 'favorite' && favorited ? 'currentColor' : 'none');
   path.setAttribute('stroke', 'currentColor');
-  path.setAttribute('stroke-width', '2');
+  path.setAttribute('stroke-width', action === 'favorite' ? '1.8' : '2');
   path.setAttribute('stroke-linecap', 'round');
   path.setAttribute('stroke-linejoin', 'round');
   svg.append(path);
   return svg;
+};
+
+
+const setFavoriteState = (anchor: HTMLAnchorElement, favorited: boolean) => {
+  anchor.classList.toggle('hnui-favorited', favorited);
+  const label = favorited ? 'unfavorite' : 'favorite';
+  anchor.setAttribute(TOOLTIP_ATTR, label);
+  anchor.setAttribute('aria-label', label);
+  const path = anchor.querySelector<SVGPathElement>('.hnui-action-svg path');
+  if (path) {
+    path.setAttribute('fill', favorited ? 'currentColor' : 'none');
+  }
 };
 
 const applyVoteIcons = (active: boolean) => {
@@ -106,15 +136,23 @@ export default defineContentScript({
     const rankOriginals = new WeakMap<HTMLElement, string>();
     const scoreOriginals = new WeakMap<HTMLElement, string>();
     const voteArrowTitles = new WeakMap<HTMLElement, string | null>();
+    const voteAnchorAria = new WeakMap<HTMLAnchorElement, string | null>();
+    const voteStates = new WeakMap<HTMLAnchorElement, boolean>();
     const pendingVotes = new WeakSet<HTMLAnchorElement>();
+    const pendingFavorites = new WeakSet<HTMLAnchorElement>();
     const actionOriginals = new WeakMap<
       HTMLAnchorElement,
       { text: string; title: string | null; aria: string | null }
+    >();
+    const actionCache = new WeakMap<
+      HTMLAnchorElement,
+      { key: string; link: LinkAction | null }
     >();
     const actionAnchors = new Set<HTMLAnchorElement>();
     const discussAnchors = new Set<HTMLAnchorElement>();
     const commentAnchors = new Set<HTMLAnchorElement>();
     const creatorLabelWraps = new Map<HTMLSpanElement, Text>();
+    const loginInputLabels = new Map<HTMLInputElement, string | null>();
     const rowspanCells = new Set<HTMLTableCellElement>();
     const rowspanOriginals = new WeakMap<HTMLTableCellElement, string | null>();
     const hiddenCells = new Set<HTMLTableCellElement>();
@@ -122,6 +160,9 @@ export default defineContentScript({
     const delimiterOriginals = new WeakMap<Node, string>();
     const delimiterNodes = new Set<Node>();
     let pageCustomizationsActive = true;
+    let pageReady = false;
+    let pendingApply: Settings | null = null;
+    let applyFrame = 0;
     let hoveredSubmission: HTMLTableRowElement | null = null;
     let hoverFrame = 0;
     let pointerX = 0;
@@ -154,8 +195,14 @@ export default defineContentScript({
     };
 
     const setVoteState = (anchor: HTMLAnchorElement, voted: boolean) => {
+      voteStates.set(anchor, voted);
       anchor.classList.toggle('hnui-voted', voted);
-      anchor.setAttribute('aria-label', voted ? 'Unvote' : 'Upvote');
+      const label = voted ? 'Unvote' : 'Upvote';
+      if (!voteAnchorAria.has(anchor)) {
+        voteAnchorAria.set(anchor, anchor.getAttribute('aria-label'));
+      }
+      anchor.setAttribute('aria-label', label);
+      anchor.setAttribute(TOOLTIP_ATTR, label);
       const arrow = anchor.querySelector<HTMLElement>('.votearrow');
       if (!arrow) {
         return;
@@ -163,13 +210,22 @@ export default defineContentScript({
       if (!voteArrowTitles.has(arrow)) {
         voteArrowTitles.set(arrow, arrow.getAttribute('title'));
       }
-      arrow.setAttribute('title', voted ? 'Unvote' : 'Upvote');
+      arrow.removeAttribute('title');
     };
 
     const restoreVoteUi = () => {
       for (const anchor of document.querySelectorAll<HTMLAnchorElement>('a[id^="up_"]')) {
         anchor.classList.remove('hnui-voted');
-        anchor.removeAttribute('aria-label');
+        anchor.removeAttribute(TOOLTIP_ATTR);
+        if (voteAnchorAria.has(anchor)) {
+          const originalAria = voteAnchorAria.get(anchor) ?? null;
+          if (originalAria === null) {
+            anchor.removeAttribute('aria-label');
+          } else {
+            anchor.setAttribute('aria-label', originalAria);
+          }
+          voteAnchorAria.delete(anchor);
+        }
         const arrow = anchor.querySelector<HTMLElement>('.votearrow');
         if (!arrow) {
           continue;
@@ -192,10 +248,11 @@ export default defineContentScript({
         const id = anchor.id.slice(3);
         const unvote = document.getElementById(`unv_${id}`);
         const voted =
-          anchor.classList.contains('hnui-voted') ||
-          anchor.classList.contains('nosee') ||
-          anchor.closest('.votelinks')?.classList.contains('nosee') === true ||
-          Boolean(unvote?.querySelector('a'));
+          voteStates.get(anchor) ??
+          (anchor.classList.contains('hnui-voted') ||
+            anchor.classList.contains('nosee') ||
+            anchor.closest('.votelinks')?.classList.contains('nosee') === true ||
+            Boolean(unvote?.querySelector('a')));
         setVoteState(anchor, voted);
       }
     };
@@ -216,10 +273,18 @@ export default defineContentScript({
         return;
       }
       const anchor = target.closest<HTMLAnchorElement>('a[id^="up_"]');
-      if (!anchor || pendingVotes.has(anchor)) {
+      if (!anchor) {
+        return;
+      }
+      if (pendingVotes.has(anchor)) {
+        event.preventDefault();
+        event.stopPropagation();
         return;
       }
       const url = new URL(anchor.href, location.href);
+      if (url.origin !== location.origin || !isSignedInPage(document)) {
+        return;
+      }
       const wasVoted = anchor.classList.contains('hnui-voted');
       url.searchParams.set('how', wasVoted ? 'un' : 'up');
       url.searchParams.set('js', 't');
@@ -229,17 +294,90 @@ export default defineContentScript({
       setVoteState(anchor, !wasVoted);
       void fetch(url, { credentials: 'same-origin' })
         .then((response) => {
-          if (!response.ok) {
+          if (isActionResponseFailed(response)) {
             throw new Error('Vote request failed');
           }
         })
         .catch(() => {
-          if (anchor.isConnected) {
+          if (!anchor.isConnected) {
+            return;
+          }
+          if (pageCustomizationsActive) {
             setVoteState(anchor, wasVoted);
+          } else {
+            voteStates.set(anchor, wasVoted);
           }
         })
         .finally(() => {
           pendingVotes.delete(anchor);
+        });
+    };
+
+    const setFavoriteAnchorState = (anchor: HTMLAnchorElement, favorited: boolean) => {
+      const original = actionOriginals.get(anchor);
+      if (original) {
+        original.text = favorited ? 'unfavorite' : 'favorite';
+      }
+      anchor.setAttribute('href', favoriteHref(anchor.href, favorited, location.href));
+      if (anchor.classList.contains('hnui-action-icon')) {
+        setFavoriteState(anchor, favorited);
+      } else {
+        anchor.classList.remove('hnui-favorited');
+        anchor.textContent = favorited ? 'unfavorite' : 'favorite';
+      }
+    };
+
+    const handleFavoriteClick = (event: MouseEvent) => {
+      if (
+        !pageCustomizationsActive ||
+        event.button !== 0 ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
+      const target = event.target;
+      if (!isElement(target)) {
+        return;
+      }
+      const anchor = target.closest<HTMLAnchorElement>('a[data-hnui-action="favorite"]');
+      if (!anchor) {
+        return;
+      }
+      if (pendingFavorites.has(anchor)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      const url = new URL(anchor.href, location.href);
+      if (url.origin !== location.origin || !isSignedInPage(document)) {
+        return;
+      }
+      const wasFavorited = anchor.classList.contains('hnui-favorited');
+      if (wasFavorited) {
+        url.searchParams.set('un', 't');
+      } else {
+        url.searchParams.delete('un');
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      pendingFavorites.add(anchor);
+      setFavoriteAnchorState(anchor, !wasFavorited);
+      void fetch(url, { credentials: 'same-origin' })
+        .then((response) => {
+          if (isActionResponseFailed(response)) {
+            throw new Error('Favorite request failed');
+          }
+        })
+        .catch(() => {
+          if (anchor.isConnected) {
+            setFavoriteAnchorState(anchor, wasFavorited);
+          }
+        })
+        .finally(() => {
+          pendingFavorites.delete(anchor);
         });
     };
 
@@ -251,8 +389,9 @@ export default defineContentScript({
             continue;
           }
           anchor.textContent = original.text;
-          anchor.classList.remove('hnui-action-icon');
+          anchor.classList.remove('hnui-action-icon', 'hnui-favorited');
           anchor.removeAttribute('data-hnui-action');
+          anchor.removeAttribute(TOOLTIP_ATTR);
           if (original.title === null) {
             anchor.removeAttribute('title');
           } else {
@@ -263,30 +402,32 @@ export default defineContentScript({
           } else {
             anchor.setAttribute('aria-label', original.aria);
           }
+          actionOriginals.delete(anchor);
         }
         actionAnchors.clear();
         return;
       }
-      for (const anchor of document.querySelectorAll<HTMLAnchorElement>('a')) {
+      for (const anchor of document.querySelectorAll<HTMLAnchorElement>(
+        '.subline a, .comhead a',
+      )) {
         if (anchor.classList.contains('hnui-action-icon')) {
           continue;
         }
-        const url = new URL(anchor.href, location.href);
-        let action: 'hide' | 'flag' | null = null;
-        if (url.origin === location.origin) {
-          if (url.pathname === '/hide') {
-            action = 'hide';
-          } else if (url.pathname === '/flag') {
-            action = 'flag';
-          }
+        if (anchor.closest('.navs, .onstory')) {
+          continue;
         }
-        if (!action && anchor.closest('.subline, .comhead, .navs')) {
-          const text = (anchor.textContent ?? '').trim().toLowerCase();
-          if (text === 'hide' || text === 'flag') {
-            action = text;
-          }
+        const text = (anchor.textContent ?? '').trim().toLowerCase();
+        const isHnpast = anchor.matches('a.hnpast');
+        const key = `${anchor.getAttribute('href') ?? ''}\u0000${text}\u0000${isHnpast ? '1' : '0'}`;
+        const cached = actionCache.get(anchor);
+        let link: LinkAction | null;
+        if (cached?.key === key) {
+          link = cached.link;
+        } else {
+          link = actionFromAnchor(anchor, location.origin);
+          actionCache.set(anchor, { key, link });
         }
-        if (!action) {
+        if (!link) {
           continue;
         }
         actionOriginals.set(anchor, {
@@ -295,12 +436,45 @@ export default defineContentScript({
           aria: anchor.getAttribute('aria-label'),
         });
         anchor.classList.add('hnui-action-icon');
-        anchor.setAttribute('data-hnui-action', action);
+        anchor.setAttribute('data-hnui-action', link.action);
+        anchor.removeAttribute('title');
         anchor.textContent = '';
-        anchor.append(createActionIcon(action));
-        anchor.setAttribute('title', action);
-        anchor.setAttribute('aria-label', action);
+        anchor.append(createActionIcon(link.action, link.favorited));
+        if (link.action === 'favorite') {
+          setFavoriteState(anchor, link.favorited);
+        } else {
+          anchor.setAttribute(TOOLTIP_ATTR, link.action);
+          anchor.setAttribute('aria-label', link.action);
+        }
         actionAnchors.add(anchor);
+      }
+    };
+
+    const applyLoginLabels = (active: boolean) => {
+      if (!active) {
+        for (const [input, original] of loginInputLabels) {
+          if (original === null) {
+            input.removeAttribute('aria-label');
+          } else {
+            input.setAttribute('aria-label', original);
+          }
+        }
+        loginInputLabels.clear();
+        return;
+      }
+      if (!document.querySelector('body > form > input[name="creating"]')) {
+        return;
+      }
+      for (const input of document.querySelectorAll<HTMLInputElement>(
+        'body > form input[name="acct"], body > form input[name="pw"]',
+      )) {
+        const label = input.name === 'acct' ? 'Username' : 'Password';
+        if (!loginInputLabels.has(input)) {
+          loginInputLabels.set(input, input.getAttribute('aria-label'));
+        }
+        if (input.getAttribute('aria-label') !== label) {
+          input.setAttribute('aria-label', label);
+        }
       }
     };
 
@@ -331,6 +505,26 @@ export default defineContentScript({
         span.append(text);
         creatorLabelWraps.set(span, text);
       }
+    };
+
+    const handleCommentNavClick = (event: MouseEvent) => {
+      if (!pageCustomizationsActive) {
+        return;
+      }
+      const target = event.target;
+      if (!isElement(target)) {
+        return;
+      }
+      const anchor = target.closest<HTMLAnchorElement>('.comtr .navs .togg');
+      if (!anchor) {
+        return;
+      }
+      // HN rewrites the toggle label inside its own click handler; re-render after it.
+      window.setTimeout(() => {
+        if (!destroyed && pageCustomizationsActive) {
+          refreshCommentNavToggle(anchor);
+        }
+      }, 0);
     };
 
     const applyDiscussMarkers = (active: boolean) => {
@@ -417,23 +611,21 @@ export default defineContentScript({
         return;
       }
       const clickedRow = target.closest<HTMLTableRowElement>('tr');
-      let submission: HTMLTableRowElement | null = null;
-      if (clickedRow?.matches('tr.athing.submission')) {
-        submission = clickedRow;
-      } else if (clickedRow?.querySelector(':scope > td.subtext')) {
-        const previous = clickedRow.previousElementSibling;
-        if (previous && isElement(previous)) {
-          submission = previous.closest<HTMLTableRowElement>('tr.athing.submission');
+      const submission = submissionFromClickedRow(clickedRow);
+      if (submission) {
+        if (!/^\d+$/u.test(submission.id)) {
+          return;
         }
+        event.preventDefault();
+        location.assign(`item?id=${submission.id}`);
+        return;
       }
-      if (!submission) {
-        submission = findSubmissionAtPoint(event.clientX, event.clientY);
-      }
-      if (!submission || !/^\d+$/u.test(submission.id)) {
+      const pointSubmission = findSubmissionAtPoint(event.clientX, event.clientY);
+      if (!pointSubmission || !/^\d+$/u.test(pointSubmission.id)) {
         return;
       }
       event.preventDefault();
-      location.assign(`item?id=${submission.id}`);
+      location.assign(`item?id=${pointSubmission.id}`);
     };
 
     const setMetaDelimiters = (active: boolean) => {
@@ -528,7 +720,28 @@ export default defineContentScript({
       }
     };
 
-    const applyPage = (state: Settings) => {
+    const applyTransforms = (state: Settings) => {
+      applyUserProfile(pageCustomizationsActive);
+      applyChangePassword(pageCustomizationsActive);
+      applySubmitPage(pageCustomizationsActive);
+      setRankDots(state.original);
+      setScoreText(!state.original);
+      applySubmissionRowspans(!state.original);
+      applyVoteIcons(!state.original);
+      applyActionIcons(!state.original);
+      applyCommentNavIcons(!state.original);
+      applyLoginLabels(!state.original);
+      applyLoginError(!state.original);
+      applyCreatorLabels(!state.original && !state.creator);
+      applyCommentNameColors(!state.original);
+      applyDiscussMarkers(!state.original);
+      setMetaDelimiters(!state.original);
+      syncVoteState(!state.original);
+    };
+
+    const gatedTransforms = createGatedApply(applyTransforms);
+
+    const applyTheme = (state: Settings) => {
       const root = document.documentElement;
       if (!root) {
         return;
@@ -539,15 +752,27 @@ export default defineContentScript({
         setHoveredSubmission(null);
       }
       applyPageSettings(root, state);
-      setRankDots(state.original);
-      setScoreText(!state.original);
-      applySubmissionRowspans(!state.original);
-      applyVoteIcons(!state.original);
-      applyActionIcons(!state.original);
-      applyCreatorLabels(!state.original && !state.creator);
-      applyDiscussMarkers(!state.original);
-      setMetaDelimiters(!state.original);
-      syncVoteState(!state.original);
+      setTooltipsEnabled(state.tooltips);
+    };
+
+    const scheduleTransforms = (state: Settings) => {
+      if (!pageReady) {
+        gatedTransforms.apply(state);
+        return;
+      }
+      pendingApply = state;
+      if (applyFrame !== 0) {
+        return;
+      }
+      applyFrame = requestAnimationFrame(() => {
+        applyFrame = 0;
+        const next = pendingApply;
+        pendingApply = null;
+        if (destroyed || next === null) {
+          return;
+        }
+        gatedTransforms.apply(next);
+      });
     };
 
     const sync = createStorageSync({
@@ -558,13 +783,14 @@ export default defineContentScript({
         },
       },
       onChange: (state, unsaved) => {
-        applyPage(state);
+        applyTheme(state);
+        scheduleTransforms(state);
         drawer?.update(state, unsaved);
       },
     });
 
     // Apply the default dark palette before async storage resolves to avoid a flash.
-    applyPage(sync.getState());
+    applyTheme(sync.getState());
 
     const mount = () => {
       if (destroyed || drawer || !document.body) {
@@ -576,7 +802,9 @@ export default defineContentScript({
         onRetry: sync.retry,
       });
       const state = sync.getState();
-      applyPage(state);
+      pageReady = true;
+      applyTheme(state);
+      gatedTransforms.markReady(state);
       drawer.update(state, sync.hasUnsaved());
     };
 
@@ -591,6 +819,8 @@ export default defineContentScript({
     const onPageHide = () => {
       void sync.flushOnExit();
     };
+
+    const detachTooltips = attachTooltips(document);
 
     const teardown = () => {
       if (destroyed) {
@@ -609,20 +839,36 @@ export default defineContentScript({
       applySubmissionRowspans(false);
       applyVoteIcons(false);
       applyActionIcons(false);
+      applyCommentNavIcons(false);
+      applyLoginLabels(false);
+      applyLoginError(false);
       applyCreatorLabels(false);
+      applyCommentNameColors(false);
       applyDiscussMarkers(false);
       setMetaDelimiters(false);
+      applyUserProfile(false);
+      applyChangePassword(false);
+      applySubmitPage(false);
       restoreVoteUi();
       setHoveredSubmission(null);
       if (hoverFrame !== 0) {
         cancelAnimationFrame(hoverFrame);
         hoverFrame = 0;
       }
+      if (applyFrame !== 0) {
+        cancelAnimationFrame(applyFrame);
+        applyFrame = 0;
+      }
+      pendingApply = null;
       document.removeEventListener('click', handleVoteClick, true);
+      document.removeEventListener('click', handleFavoriteClick, true);
+      document.removeEventListener('click', handleCommentNavClick, true);
       document.removeEventListener('click', handleRowClick, true);
       document.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
       window.removeEventListener('scroll', scheduleHoveredSubmission);
+      setTooltipsEnabled(false);
+      detachTooltips();
       drawer?.destroy();
       drawer = null;
     };
@@ -630,20 +876,21 @@ export default defineContentScript({
     browser.storage.onChanged.addListener(handleStorageChange);
     window.addEventListener('pagehide', onPageHide);
     document.addEventListener('click', handleVoteClick, true);
+    document.addEventListener('click', handleFavoriteClick, true);
+    document.addEventListener('click', handleCommentNavClick, true);
     document.addEventListener('click', handleRowClick, true);
     document.addEventListener('mousemove', handleMouseMove, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
     window.addEventListener('scroll', scheduleHoveredSubmission, { passive: true });
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', onDomReady, { once: true });
+    } else {
+      onDomReady();
     }
     ctx.onInvalidated(teardown);
 
     if (destroyed) {
       return;
-    }
-    if (document.readyState !== 'loading') {
-      mount();
     }
     void sync.load();
   },
