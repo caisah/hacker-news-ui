@@ -47,6 +47,7 @@ jobs:
           name: chrome-extension
           path: .output/hacker-news-ui-*-chrome.zip
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 7
 
       - name: Upload Firefox ZIP artifact
@@ -55,6 +56,7 @@ jobs:
           name: firefox-extension
           path: .output/hacker-news-ui-*-firefox.zip
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 7
 
   release:
