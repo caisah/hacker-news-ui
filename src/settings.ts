@@ -124,7 +124,7 @@ export type SettingKey = (typeof SETTING_KEYS)[number];
 export const DEFAULT_SETTINGS: Settings = {
   dark: true,
   original: false,
-  tooltips: false,
+  tooltips: true,
   background: 'graphite',
   font: 'system',
   textSize: 18,

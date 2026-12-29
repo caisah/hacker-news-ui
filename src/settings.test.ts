@@ -28,7 +28,7 @@ describe('sanitizeSettings', () => {
     const custom: Settings = {
       dark: false,
       original: true,
-      tooltips: true,
+      tooltips: false,
       background: 'espresso',
       font: 'georgia',
       textSize: 21,
@@ -81,10 +81,10 @@ describe('sanitizeSettings', () => {
     expect(NUMERIC_SETTINGS.pageWidth.max).toBe(100);
   });
 
-  test('defaults tooltips to disabled and rejects invalid toggles', () => {
-    expect(DEFAULT_SETTINGS.tooltips).toBe(false);
-    expect(sanitizeSettings({ tooltips: true }).tooltips).toBe(true);
-    expect(sanitizeSettings({ tooltips: 'yes' }).tooltips).toBe(false);
+  test('defaults tooltips to enabled and rejects invalid toggles', () => {
+    expect(DEFAULT_SETTINGS.tooltips).toBe(true);
+    expect(sanitizeSettings({ tooltips: false }).tooltips).toBe(false);
+    expect(sanitizeSettings({ tooltips: 'yes' }).tooltips).toBe(true);
   });
 
   test('defaults detail and comment visibility to enabled and rejects invalid toggles', () => {
