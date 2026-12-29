@@ -19,6 +19,7 @@ import type { DrawerController } from '../src/drawer';
 import { applyLoginError } from '../src/login-error';
 import { applyPageSettings, clearPageSettings } from '../src/page';
 import { createGatedApply } from '../src/page-ready';
+import { applyQuoteParagraphs } from '../src/quote-paragraphs';
 import { submissionFromClickedRow } from '../src/row-click';
 import { applySubmitPage } from '../src/submit-page';
 import { applyThreadOrder } from '../src/thread-order';
@@ -732,6 +733,7 @@ export default defineContentScript({
       applyActionIcons(!state.original);
       applyCommentNavIcons(!state.original);
       applyThreadOrder(!state.original);
+      applyQuoteParagraphs(!state.original);
       applyLoginLabels(!state.original);
       applyLoginError(!state.original);
       applyCreatorLabels(!state.original && !state.creator);
@@ -843,6 +845,7 @@ export default defineContentScript({
       applyActionIcons(false);
       applyCommentNavIcons(false);
       applyThreadOrder(false);
+      applyQuoteParagraphs(false);
       applyLoginLabels(false);
       applyLoginError(false);
       applyCreatorLabels(false);

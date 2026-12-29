@@ -144,6 +144,15 @@ html[data-hnui-theme] .reply p {
   margin-bottom: 0;
 }
 
+/* Markdown-style quotes: paragraphs starting with ">" render as quoted blocks */
+html[data-hnui-theme] .commtext .hnui-quote,
+html[data-hnui-theme] .toptext .hnui-quote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--hnui-accent-soft);
+  color: var(--hnui-text-muted);
+}
+
 /* Wrapping and preformatted text */
 html[data-hnui-theme] .titleline,
 html[data-hnui-theme] .commtext,

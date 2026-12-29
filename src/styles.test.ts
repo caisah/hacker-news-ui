@@ -542,6 +542,15 @@ describe('dark page accessibility', () => {
   });
 });
 
+describe('comment quotes', () => {
+  test('style markdown quote paragraphs with a left bar and muted text', async () => {
+    const css = await readStyle('page.css');
+    expect(css).toMatch(
+      /html\[data-hnui-theme\] \.commtext \.hnui-quote,\nhtml\[data-hnui-theme\] \.toptext \.hnui-quote \{\n {2}margin: 0;\n {2}padding-left: 12px;\n {2}border-left: 3px solid var\(--hnui-accent-soft\);\n {2}color: var\(--hnui-text-muted\);\n\}/u,
+    );
+  });
+});
+
 describe('design consistency', () => {
   const pageLight = 'html[data-hnui-theme]:not([data-hnui-dark])';
   const pageDark = 'html[data-hnui-theme][data-hnui-dark]';
