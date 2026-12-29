@@ -25,12 +25,12 @@ export function parseTestDocument(html: string) {
   return parsed;
 }
 
-export function setTestLocation(pathname: string): () => void {
+export function setTestLocation(pathname: string, search = ''): () => void {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'location');
   Object.defineProperty(globalThis, 'location', {
     configurable: true,
     writable: true,
-    value: { pathname },
+    value: { pathname, search },
   });
   return () => {
     if (descriptor) {

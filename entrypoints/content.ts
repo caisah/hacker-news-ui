@@ -21,6 +21,7 @@ import { applyPageSettings, clearPageSettings } from '../src/page';
 import { createGatedApply } from '../src/page-ready';
 import { submissionFromClickedRow } from '../src/row-click';
 import { applySubmitPage } from '../src/submit-page';
+import { applyThreadOrder } from '../src/thread-order';
 import type { Settings } from '../src/settings';
 import { createStorageSync } from '../src/storage-sync';
 import type { StorageChanges } from '../src/storage-sync';
@@ -730,6 +731,7 @@ export default defineContentScript({
       applyVoteIcons(!state.original);
       applyActionIcons(!state.original);
       applyCommentNavIcons(!state.original);
+      applyThreadOrder(!state.original);
       applyLoginLabels(!state.original);
       applyLoginError(!state.original);
       applyCreatorLabels(!state.original && !state.creator);
@@ -840,6 +842,7 @@ export default defineContentScript({
       applyVoteIcons(false);
       applyActionIcons(false);
       applyCommentNavIcons(false);
+      applyThreadOrder(false);
       applyLoginLabels(false);
       applyLoginError(false);
       applyCreatorLabels(false);
