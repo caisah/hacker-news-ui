@@ -206,7 +206,7 @@ describe('dark page accessibility', () => {
   test('aligns comment vote arrows with the author line and styles comment nav icons', async () => {
     const css = await readStyle('page.css');
     expect(css).toMatch(
-      /html\[data-hnui-theme\] #hnmain tr\.athing\.comtr \.votelinks \{\n {2}vertical-align: top;\n\}/u,
+      /html\[data-hnui-theme\] #hnmain tr\.athing\.comtr \.votelinks \{\n {2}width: 1%;\n {2}vertical-align: top;\n\}/u,
     );
     expect(css).toMatch(
       /html\[data-hnui-theme\] #hnmain tr\.athing\.comtr \.votelinks center \{\n {2}min-height: 0;\n {2}height: 49px;\n\}/u,
@@ -225,14 +225,15 @@ describe('dark page accessibility', () => {
     );
   });
 
-  test('shows comment vote arrows only on row hover, focus or voted state', async () => {
+  test('shows comment vote arrows only on action hover, focus or voted state', async () => {
     const css = await readStyle('page.css');
     expect(css).toMatch(
       /@media \(hover: hover\) \{\n {2}html\[data-hnui-theme\] #hnmain tr\.athing\.comtr \.votelinks,[\s\S]*?\{\n {4}opacity: 0;\n {2}\}/u,
     );
     expect(css).toMatch(
-      /html\[data-hnui-theme\] #hnmain tr\.athing\.comtr:hover \.votelinks,\n {2}html\[data-hnui-theme\] #hnmain tr\.athing\.comtr:focus-within \.votelinks,[\s\S]*?\{\n {4}opacity: 1;\n {2}\}/u,
+      /html\[data-hnui-theme\] #hnmain tr\.athing\.comtr:has\(\.comhead:hover\) \.votelinks,\n {2}html\[data-hnui-theme\] #hnmain tr\.athing\.comtr:has\(\.votelinks:hover\) \.votelinks,\n {2}html\[data-hnui-theme\] #hnmain tr\.athing\.comtr:has\(\.comhead:focus-within\) \.votelinks,[\s\S]*?\{\n {4}opacity: 1;\n {2}\}/u,
     );
+    expect(css).not.toMatch(/tr\.athing\.comtr:hover \.votelinks/u);
     expect(css).toMatch(/tr\.athing\.comtr:has\(\.hnui-voted\) \.votelinks,/u);
   });
 
@@ -274,7 +275,7 @@ describe('dark page accessibility', () => {
     expect(css).toMatch(/html\[data-hnui-theme\]\[data-hnui-hide~='discuss'\] #hnmain \.hnui-discuss-link,\n/u);
     expect(css).toMatch(/html\[data-hnui-theme\]\[data-hnui-hide~='comments'\] #hnmain \.hnui-comments-link \{\n {2}display: none;/u);
     expect(css).toMatch(/html\[data-hnui-theme\]\[data-hnui-hide~='rank'\] #hnmain tr\.athing\.submission > td\.title:first-child \{\n {2}width: 0;/u);
-    expect(css).toMatch(/html\[data-hnui-theme\]\[op='item'\] #hnmain tr\.athing\.submission > td\.title:first-child \{\n {2}display: none;/u);
+    expect(css).toMatch(/html\[data-hnui-theme\]\[op='item'\] #hnmain tr\.athing\.submission > td\.title:first-child \{\n {2}width: 0;/u);
     expect(css).toMatch(
       /html\[data-hnui-theme\]\[data-hnui-hide~='upvoteButton'\]:not\(\[data-hnui-hide~='rank'\]\) #hnmain tr\.athing\.submission > td\.title:first-child \{[\s\S]*?width: 46px;[\s\S]*?padding-right: 10px;/u,
     );
@@ -548,6 +549,21 @@ describe('comment quotes', () => {
     expect(css).toMatch(
       /html\[data-hnui-theme\] \.commtext \.hnui-quote,\nhtml\[data-hnui-theme\] \.toptext \.hnui-quote \{\n {2}margin: 0;\n {2}padding-left: 12px;\n {2}border-left: 3px solid var\(--hnui-accent-soft\);\n {2}color: var\(--hnui-text-muted\);\n\}/u,
     );
+  });
+});
+
+describe('comment code blocks', () => {
+  test('let comment tables fill the row so pre blocks are not clipped', async () => {
+    const css = await readStyle('page.css');
+    expect(css).toMatch(
+      /html\[data-hnui-theme\] table\.comment-tree > tbody > tr > td > table \{\n {2}width: 100%;\n\}/u,
+    );
+    expect(css).toMatch(
+      /html\[data-hnui-theme\] table\.comment-tree td\.ind \{\n {2}width: 1%;\n\}/u,
+    );
+    const pre = ruleBlock(css, 'html[data-hnui-theme] pre');
+    expect(pre).toContain('max-width: 100%;');
+    expect(pre).toContain('overflow-x: auto;');
   });
 });
 

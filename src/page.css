@@ -168,6 +168,16 @@ html[data-hnui-theme] samp {
   font-family: var(--hnui-mono, ui-monospace, monospace);
 }
 
+/* Comments live in shrink-to-fit tables; fill the row so pre blocks get the frame width */
+html[data-hnui-theme] table.comment-tree > tbody > tr > td > table {
+  width: 100%;
+}
+
+/* Keep the indentation cell at the indent image width in full-width tables (collapsed rows otherwise stretch it) */
+html[data-hnui-theme] table.comment-tree td.ind {
+  width: 1%;
+}
+
 html[data-hnui-theme] pre {
   box-sizing: border-box;
   width: 0;
@@ -408,9 +418,12 @@ html[data-hnui-theme] #hnmain .rank {
   line-height: 1;
 }
 
-/* Comments page story rows have an empty rank cell; let the vote cell start the row */
+/* Comments page story rows have an empty rank cell; collapse it so content rows keep aligning under the title */
 html[data-hnui-theme][op='item'] #hnmain tr.athing.submission > td.title:first-child {
-  display: none;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 html[data-hnui-theme] .subtext .score {
@@ -748,6 +761,7 @@ html[data-hnui-theme] .comtr .default > div:first-child {
 
 /* Comment upvote arrow sits on the author line, not mid-comment */
 html[data-hnui-theme] #hnmain tr.athing.comtr .votelinks {
+  width: 1%;
   vertical-align: top;
 }
 
@@ -764,6 +778,7 @@ html[data-hnui-theme] #hnmain tr.athing.comtr:not(:has(.hnui-nav-icon)) .votelin
 
 /* Reply page parent comment (no .comtr class): same author-line alignment as comments */
 html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead) td.votelinks {
+  width: 1%;
   vertical-align: top;
 }
 
@@ -781,17 +796,21 @@ html[data-hnui-theme][op='newcomments'] #hnmain tr.athing:not(.comtr):not(:has(.
   height: 28px;
 }
 
-/* Comment upvote arrow only shows when the comment row is hovered or focused */
+/* Comment upvote arrow only shows when the comment actions are hovered or focused */
 @media (hover: hover) {
   html[data-hnui-theme] #hnmain tr.athing.comtr .votelinks,
   html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead) td.votelinks {
     opacity: 0;
   }
 
-  html[data-hnui-theme] #hnmain tr.athing.comtr:hover .votelinks,
-  html[data-hnui-theme] #hnmain tr.athing.comtr:focus-within .votelinks,
-  html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead):hover td.votelinks,
-  html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead):focus-within td.votelinks,
+  html[data-hnui-theme] #hnmain tr.athing.comtr:has(.comhead:hover) .votelinks,
+  html[data-hnui-theme] #hnmain tr.athing.comtr:has(.votelinks:hover) .votelinks,
+  html[data-hnui-theme] #hnmain tr.athing.comtr:has(.comhead:focus-within) .votelinks,
+  html[data-hnui-theme] #hnmain tr.athing.comtr:has(.votelinks:focus-within) .votelinks,
+  html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead:hover) td.votelinks,
+  html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead):has(td.votelinks:hover) td.votelinks,
+  html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead:focus-within) td.votelinks,
+  html[data-hnui-theme] #hnmain tr:not(.comtr):not(.comtr tr):not(:has(.comtr)):has(td.default .comhead):has(td.votelinks:focus-within) td.votelinks,
   html[data-hnui-theme] #hnmain tr.athing.comtr:has(.hnui-voted) .votelinks,
   html[data-hnui-theme] #hnmain tr.athing.comtr:has(td.votelinks.nosee) .votelinks,
   html[data-hnui-theme] #hnmain tr.athing.comtr:has(.votelinks.nosee) .votelinks,
