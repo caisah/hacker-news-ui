@@ -12,7 +12,7 @@ import {
   formatNumericValue,
   stepNumericValue,
 } from './settings';
-import type { Settings, VisibilityKey } from './settings';
+import type { NumericKey, Settings, VisibilityKey } from './settings';
 
 export type DrawerHandlers = {
   onChange: (patch: Partial<Settings>) => void;
@@ -33,56 +33,96 @@ const query = <T extends Element>(root: ParentNode, selector: string): T => {
   return element;
 };
 
-const HTML_ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
+const create = <K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attributes: Record<string, string> = {},
+): HTMLElementTagNameMap[K] => {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    element.setAttribute(name, value);
+  }
+  return element;
 };
 
-const escapeHtml = (value: string): string =>
-  value.replaceAll(/[&<>"']/g, (character) => HTML_ESCAPES[character] ?? character);
-
-const visibilityToggle = (key: VisibilityKey, label: string): string => {
-  const safeKey = escapeHtml(key);
-  const safeLabel = escapeHtml(label);
-  return `<label class="row" for="hnui-${safeKey}"><span class="setting-label">${safeLabel}</span><span class="switch"><input type="checkbox" id="hnui-${safeKey}" role="switch"><span class="track" aria-hidden="true"></span></span></label>`;
+const visibilityToggle = (key: VisibilityKey, label: string): HTMLLabelElement => {
+  const text = create('span', { class: 'setting-label' });
+  text.textContent = label;
+  const input = create('input', {
+    type: 'checkbox',
+    id: `hnui-${key}`,
+    role: 'switch',
+  });
+  const track = create('span', { class: 'track', 'aria-hidden': 'true' });
+  const toggle = create('span', { class: 'switch' });
+  toggle.append(input, track);
+  const row = create('label', { class: 'row', for: `hnui-${key}` });
+  row.append(text, toggle);
+  return row;
 };
 
-const template = () => {
-  const backgrounds = BACKGROUNDS.map(
-    ({ id, label }) =>
-      `<label class="swatch" data-background="${escapeHtml(id)}"><input type="radio" name="hnui-background" value="${escapeHtml(id)}"><span class="chip" aria-hidden="true"></span><span>${escapeHtml(label)}</span></label>`,
-  ).join('');
+const rangeField = (key: NumericKey): HTMLDivElement => {
+  const { label, max, min, step } = NUMERIC_SETTINGS[key];
+  const fieldLabel = create('label', {
+    class: 'field-label',
+    for: `hnui-${key}`,
+  });
+  fieldLabel.textContent = label;
+  const output = create('output', {
+    class: 'output',
+    for: `hnui-${key}`,
+    'data-output': key,
+  });
+  const fieldHead = create('div', { class: 'field-head' });
+  fieldHead.append(fieldLabel, output);
 
-  const fonts = FONTS.map(
-    ({ id, label }) => `<option value="${escapeHtml(id)}">${escapeHtml(label)}</option>`,
-  ).join('');
+  const decrease = create('button', {
+    type: 'button',
+    class: 'step',
+    id: `hnui-${key}-decrease`,
+    'aria-label': `Decrease ${label}`,
+    [TOOLTIP_ATTR]: `Decrease ${label}`,
+  });
+  const minus = create('span', { 'aria-hidden': 'true' });
+  minus.textContent = '−';
+  decrease.append(minus);
 
-  const ranges = NUMERIC_KEYS.map((key) => {
-    const { label, max, min, step } = NUMERIC_SETTINGS[key];
-    const safeKey = escapeHtml(key);
-    const safeLabel = escapeHtml(label);
-    return `<div class="field"><div class="field-head"><label class="field-label" for="hnui-${safeKey}">${safeLabel}</label><output class="output" for="hnui-${safeKey}" data-output="${safeKey}"></output></div><div class="range-row"><button type="button" class="step" id="hnui-${safeKey}-decrease" aria-label="Decrease ${safeLabel}" ${TOOLTIP_ATTR}="Decrease ${safeLabel}"><span aria-hidden="true">−</span></button><input class="range" type="range" id="hnui-${safeKey}" min="${min}" max="${max}" step="${step}"><button type="button" class="step" id="hnui-${safeKey}-increase" aria-label="Increase ${safeLabel}" ${TOOLTIP_ATTR}="Increase ${safeLabel}"><span aria-hidden="true">+</span></button></div></div>`;
-  }).join('');
+  const input = create('input', {
+    class: 'range',
+    type: 'range',
+    id: `hnui-${key}`,
+    min: String(min),
+    max: String(max),
+    step: String(step),
+  });
 
-  const visibilityToggles = DETAIL_VISIBILITY_KEYS.map((key) =>
-    visibilityToggle(key, DETAIL_VISIBILITY_LABELS[key]),
-  ).join('');
+  const increase = create('button', {
+    type: 'button',
+    class: 'step',
+    id: `hnui-${key}-increase`,
+    'aria-label': `Increase ${label}`,
+    [TOOLTIP_ATTR]: `Increase ${label}`,
+  });
+  const plus = create('span', { 'aria-hidden': 'true' });
+  plus.textContent = '+';
+  increase.append(plus);
 
-  const commentVisibilityToggles = COMMENT_VISIBILITY_KEYS.map((key) =>
-    visibilityToggle(key, COMMENT_VISIBILITY_LABELS[key]),
-  ).join('');
-
-  return `<style>${drawerCss}</style>
-<button type="button" class="launcher" aria-label="Appearance settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="hnui-panel" ${TOOLTIP_ATTR}="Appearance settings">
+  const rangeRow = create('div', { class: 'range-row' });
+  rangeRow.append(decrease, input, increase);
+  const field = create('div', { class: 'field' });
+  field.append(fieldHead, rangeRow);
+  return field;
+};
+export function mountDrawer(handlers: DrawerHandlers): DrawerController {
+  const host = document.createElement('hn-ui-root');
+  const shadow = host.attachShadow({ mode: 'closed' });
+  shadow.innerHTML = `<style></style>
+<button type="button" class="launcher" aria-label="Appearance settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="hnui-panel" data-hnui-tooltip="Appearance settings">
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
 </button>
 <dialog id="hnui-panel" class="panel" aria-labelledby="hnui-title">
   <header class="panel-header">
     <h2 id="hnui-title">Appearance</h2>
-    <button type="button" class="icon-button close" aria-label="Close settings" ${TOOLTIP_ATTR}="Close settings">
+    <button type="button" class="icon-button close" aria-label="Close settings" data-hnui-tooltip="Close settings">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </header>
@@ -104,15 +144,14 @@ const template = () => {
     </fieldset>
     <fieldset class="group backgrounds">
       <legend class="field-legend">Background</legend>
-      <div class="swatches">${backgrounds}</div>
+      <div class="swatches"></div>
     </fieldset>
-    <fieldset class="group">
+    <fieldset class="group" id="hnui-typography">
       <legend class="field-legend">Typography</legend>
       <div class="field">
         <label class="field-label" for="hnui-font">Font</label>
-        <select class="select" id="hnui-font">${fonts}</select>
+        <select class="select" id="hnui-font"></select>
       </div>
-      ${ranges}
     </fieldset>
     <div class="tabs">
       <div class="tablist" role="tablist" aria-label="Details and comments">
@@ -120,14 +159,10 @@ const template = () => {
         <button type="button" class="tab" role="tab" id="hnui-tab-comments" aria-controls="hnui-panel-comments" aria-selected="false" tabindex="-1">Comments</button>
       </div>
       <div class="tabpanel" role="tabpanel" id="hnui-panel-details" aria-labelledby="hnui-tab-details">
-        <fieldset class="group visibility">
-          ${visibilityToggles}
-        </fieldset>
+        <fieldset class="group visibility"></fieldset>
       </div>
       <div class="tabpanel" role="tabpanel" id="hnui-panel-comments" aria-labelledby="hnui-tab-comments" hidden>
-        <fieldset class="group comments">
-          ${commentVisibilityToggles}
-        </fieldset>
+        <fieldset class="group comments"></fieldset>
       </div>
     </div>
     <div class="status" role="alert" hidden>
@@ -139,12 +174,50 @@ const template = () => {
     <button type="button" class="reset">Reset</button>
   </footer>
 </dialog>`;
-};
+  query<HTMLStyleElement>(shadow, 'style').textContent = drawerCss;
 
-export function mountDrawer(handlers: DrawerHandlers): DrawerController {
-  const host = document.createElement('hn-ui-root');
-  const shadow = host.attachShadow({ mode: 'closed' });
-  shadow.innerHTML = template();
+  const swatches = query<HTMLDivElement>(shadow, '.swatches');
+  for (const { id, label } of BACKGROUNDS) {
+    const chip = create('span', { class: 'chip', 'aria-hidden': 'true' });
+    const text = create('span');
+    text.textContent = label;
+    const swatch = create('label', {
+      class: 'swatch',
+      'data-background': id,
+    });
+    swatch.append(
+      create('input', {
+        type: 'radio',
+        name: 'hnui-background',
+        value: id,
+      }),
+      chip,
+      text,
+    );
+    swatches.append(swatch);
+  }
+
+  const fontSelect = query<HTMLSelectElement>(shadow, '#hnui-font');
+  for (const { id, label } of FONTS) {
+    const option = create('option', { value: id });
+    option.textContent = label;
+    fontSelect.append(option);
+  }
+
+  const typography = query<HTMLFieldSetElement>(shadow, '#hnui-typography');
+  for (const key of NUMERIC_KEYS) {
+    typography.append(rangeField(key));
+  }
+
+  const visibilityFieldset = query<HTMLFieldSetElement>(shadow, '.visibility');
+  for (const key of DETAIL_VISIBILITY_KEYS) {
+    visibilityFieldset.append(visibilityToggle(key, DETAIL_VISIBILITY_LABELS[key]));
+  }
+  const commentsFieldset = query<HTMLFieldSetElement>(shadow, '.comments');
+  for (const key of COMMENT_VISIBILITY_KEYS) {
+    commentsFieldset.append(visibilityToggle(key, COMMENT_VISIBILITY_LABELS[key]));
+  }
+
   const detachTooltips = attachTooltips(shadow);
 
   const launcher = query<HTMLButtonElement>(shadow, '.launcher');
@@ -165,12 +238,10 @@ export function mountDrawer(handlers: DrawerHandlers): DrawerController {
       panel: query<HTMLDivElement>(shadow, '#hnui-panel-comments'),
     },
   ];
-  const visibilityFieldset = query<HTMLFieldSetElement>(shadow, '.visibility');
   const visibilityInputs = DETAIL_VISIBILITY_KEYS.map((key) => ({
     key,
     input: query<HTMLInputElement>(shadow, `#hnui-${key}`),
   }));
-  const commentsFieldset = query<HTMLFieldSetElement>(shadow, '.comments');
   const commentVisibilityInputs = COMMENT_VISIBILITY_KEYS.map((key) => ({
     key,
     input: query<HTMLInputElement>(shadow, `#hnui-${key}`),
@@ -179,7 +250,6 @@ export function mountDrawer(handlers: DrawerHandlers): DrawerController {
   const backgroundInputs = Array.from(
     shadow.querySelectorAll<HTMLInputElement>('input[name="hnui-background"]'),
   );
-  const fontSelect = query<HTMLSelectElement>(shadow, '#hnui-font');
   const resetButton = query<HTMLButtonElement>(shadow, '.reset');
   const retryButton = query<HTMLButtonElement>(shadow, '.retry');
   const status = query<HTMLDivElement>(shadow, '.status');

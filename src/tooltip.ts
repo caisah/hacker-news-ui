@@ -66,8 +66,13 @@ const getHost = (): HTMLElement => {
     host.setAttribute('role', 'tooltip');
     host.hidden = true;
     const shadow = host.attachShadow({ mode: 'closed' });
-    shadow.innerHTML = `<style>${tooltipCss}</style><span class="text" aria-hidden="true"></span>`;
-    hostText = shadow.querySelector<HTMLElement>('.text');
+    const style = document.createElement('style');
+    style.textContent = tooltipCss;
+    const text = document.createElement('span');
+    text.className = 'text';
+    text.setAttribute('aria-hidden', 'true');
+    shadow.append(style, text);
+    hostText = text;
   }
   return host;
 };
