@@ -11,6 +11,7 @@ import {
 import type { LinkAction, PageAction } from '../src/actions';
 import { applyChangePassword } from '../src/change-password';
 import { applyCommentNameColors } from '../src/comment-names';
+import { applyDownvotedTags } from '../src/downvoted';
 import { applyCommentNavIcons, refreshCommentNavToggle } from '../src/comment-nav';
 import { isElement, isTextNode, SVG_NS } from '../src/dom';
 import { ICON_PATHS } from '../src/icons';
@@ -738,6 +739,7 @@ export default defineContentScript({
       applyLoginError(!state.original);
       applyCreatorLabels(!state.original && !state.creator);
       applyCommentNameColors(!state.original);
+      applyDownvotedTags(!state.original);
       applyDiscussMarkers(!state.original);
       setMetaDelimiters(!state.original);
       syncVoteState(!state.original);
@@ -850,6 +852,7 @@ export default defineContentScript({
       applyLoginError(false);
       applyCreatorLabels(false);
       applyCommentNameColors(false);
+      applyDownvotedTags(false);
       applyDiscussMarkers(false);
       setMetaDelimiters(false);
       applyUserProfile(false);

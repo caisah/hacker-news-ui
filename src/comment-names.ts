@@ -1,5 +1,7 @@
 const NAME_CLASS = 'hnui-comment-name';
 const NAME_HUE = '--hnui-name-hue';
+const NEW_USER_CLASS = 'hnui-new-user-tag';
+const NEW_USER_TEXT = 'new user';
 const NAME_HUES = [350, 15, 30, 45, 185, 205, 225, 245, 265, 285, 305, 325] as const;
 
 export function commentNameHue(name: string): number {
@@ -64,10 +66,27 @@ const isGreenName = (anchor: HTMLAnchorElement): boolean => {
     return false;
   }
   const view = anchor.ownerDocument.defaultView;
-  if (!view) {
+  if (!view || typeof view.getComputedStyle !== 'function') {
     return false;
   }
   return isGreenColor(view.getComputedStyle(anchor).color);
+};
+
+const removeNewUserTag = (anchor: HTMLAnchorElement): void => {
+  const next = anchor.nextElementSibling;
+  if (next?.classList.contains(NEW_USER_CLASS)) {
+    next.remove();
+  }
+};
+
+const ensureNewUserTag = (anchor: HTMLAnchorElement): void => {
+  if (anchor.nextElementSibling?.classList.contains(NEW_USER_CLASS)) {
+    return;
+  }
+  const tag = anchor.ownerDocument.createElement('span');
+  tag.className = NEW_USER_CLASS;
+  tag.textContent = NEW_USER_TEXT;
+  anchor.after(tag);
 };
 
 export function applyCommentNameColors(active: boolean): void {
@@ -76,16 +95,24 @@ export function applyCommentNameColors(active: boolean): void {
       anchor.classList.remove(NAME_CLASS);
       anchor.style.removeProperty(NAME_HUE);
     }
+    for (const tag of document.querySelectorAll(`.${NEW_USER_CLASS}`)) {
+      tag.remove();
+    }
     return;
   }
   const anchors = Array.from(document.querySelectorAll<HTMLAnchorElement>(
-    '.comhead a[href*="user?id="]',
+    '.comhead a[href*="user?id="], .subline a[href*="user?id="]',
   ));
   const states = anchors.map((anchor) => ({ anchor, green: isGreenName(anchor) }));
   for (const { anchor, green } of states) {
     if (green) {
       anchor.classList.remove(NAME_CLASS);
       anchor.style.removeProperty(NAME_HUE);
+      ensureNewUserTag(anchor);
+      continue;
+    }
+    removeNewUserTag(anchor);
+    if (!anchor.closest('.comhead')) {
       continue;
     }
     const name = (anchor.textContent ?? '').trim();

@@ -225,6 +225,7 @@ html[data-hnui-theme]:not([data-hnui-dark]) {
   --hnui-sitestr-hover-bg: #ffffff;
   --hnui-name-saturation: 45%;
   --hnui-name-lightness: 32%;
+  --hnui-downvoted-dim: color-mix(in srgb, var(--hnui-text) 81%, var(--hnui-bg));
   background-color: var(--hnui-bg);
   color: var(--hnui-text);
 }
@@ -266,6 +267,7 @@ html[data-hnui-theme][data-hnui-dark] {
   --hnui-sitestr-hover-bg: #cfd6dd;
   --hnui-name-saturation: 55%;
   --hnui-name-lightness: 78%;
+  --hnui-downvoted-dim: color-mix(in srgb, var(--hnui-text) 57%, var(--hnui-bg));
   background-color: var(--hnui-bg);
   color: var(--hnui-text);
 }
@@ -359,6 +361,34 @@ html[data-hnui-theme] .comhead a:where(.hnui-comment-name):visited {
     var(--hnui-name-saturation, 55%)
     var(--hnui-name-lightness, 78%)
   );
+}
+
+/* Green usernames mark the original poster; label them so color is not the only cue. */
+html[data-hnui-theme] .comhead .hnui-new-user-tag,
+html[data-hnui-theme] .subline .hnui-new-user-tag {
+  display: inline-block;
+  margin-left: 3px;
+  padding: 0 6px;
+  border: 1px solid var(--hnui-hairline);
+  border-radius: 999px;
+  color: var(--hnui-accent-soft);
+  font-size: 0.85em;
+  font-weight: 500;
+  line-height: 1.5;
+  vertical-align: baseline;
+}
+
+html[data-hnui-theme] .comhead .hnui-downvoted-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--hnui-hairline);
+  border-radius: 999px;
+  color: var(--hnui-text-muted);
+  font-size: 0.85em;
+  font-weight: 500;
+  line-height: 1.5;
+  vertical-align: baseline;
 }
 
 html[data-hnui-theme] #hnmain tr.athing.submission > td.title:first-child {
@@ -516,47 +546,6 @@ html[data-hnui-theme] #hnmain .fatitem tr.athing.submission:has(+ tr:hover) > td
   box-shadow: none !important;
 }
 
-/* Comment depth progression, all readable on every preset */
-html[data-hnui-theme][data-hnui-dark] .c00 {
-  color: #cfd6dd;
-}
-
-html[data-hnui-theme][data-hnui-dark] .c5a {
-  color: #c8d0d8;
-}
-
-html[data-hnui-theme][data-hnui-dark] .c73 {
-  color: #c1c9d2;
-}
-
-html[data-hnui-theme][data-hnui-dark] .c82 {
-  color: #bac3cc;
-}
-
-html[data-hnui-theme][data-hnui-dark] .c88 {
-  color: #b3bcc6;
-}
-
-html[data-hnui-theme][data-hnui-dark] .c9c {
-  color: #acb6c0;
-}
-
-html[data-hnui-theme][data-hnui-dark] .cae {
-  color: #a6b0ba;
-}
-
-html[data-hnui-theme][data-hnui-dark] .cbe {
-  color: #a0aab4;
-}
-
-html[data-hnui-theme][data-hnui-dark] .cce {
-  color: #9aa4ae;
-}
-
-html[data-hnui-theme][data-hnui-dark] .cdd {
-  color: #949fa9;
-}
-
 /* Clean prose links: comments in the base link color with a persistent underline, story text in the accent */
 html[data-hnui-theme] .hnmore {
   text-decoration: none;
@@ -595,6 +584,61 @@ html[data-hnui-theme] .commtext a:hover {
   color: var(--hnui-link);
   background-color: var(--hnui-link-hover-bg);
   border-radius: 3px;
+}
+
+/* Downvoted comments keep readable contrast while fading toward the active theme dim color. */
+html[data-hnui-theme] .commtext {
+  color: var(--hnui-text);
+}
+
+html[data-hnui-theme] .commtext[class~='c5a' i] {
+  color: color-mix(in srgb, var(--hnui-text) 75%, var(--hnui-downvoted-dim));
+}
+
+html[data-hnui-theme] .commtext[class~='c73' i] {
+  color: color-mix(in srgb, var(--hnui-text) 65%, var(--hnui-downvoted-dim));
+}
+
+html[data-hnui-theme] .commtext[class~='c82' i] {
+  color: color-mix(in srgb, var(--hnui-text) 55%, var(--hnui-downvoted-dim));
+}
+
+html[data-hnui-theme] .commtext[class~='c88' i] {
+  color: color-mix(in srgb, var(--hnui-text) 45%, var(--hnui-downvoted-dim));
+}
+
+html[data-hnui-theme] .commtext[class~='c9c' i] {
+  color: color-mix(in srgb, var(--hnui-text) 35%, var(--hnui-downvoted-dim));
+}
+
+html[data-hnui-theme] .commtext[class~='cae' i] {
+  color: color-mix(in srgb, var(--hnui-text) 25%, var(--hnui-downvoted-dim));
+}
+
+html[data-hnui-theme] .commtext[class~='cbe' i] {
+  color: color-mix(in srgb, var(--hnui-text) 15%, var(--hnui-downvoted-dim));
+}
+
+html[data-hnui-theme] .commtext[class~='cce' i] {
+  color: color-mix(in srgb, var(--hnui-text) 5%, var(--hnui-downvoted-dim));
+}
+
+html[data-hnui-theme] .commtext[class~='cdd' i] {
+  color: var(--hnui-downvoted-dim);
+}
+
+html[data-hnui-theme] .commtext:is(
+    [class~='c5a' i],
+    [class~='c73' i],
+    [class~='c82' i],
+    [class~='c88' i],
+    [class~='c9c' i],
+    [class~='cae' i],
+    [class~='cbe' i],
+    [class~='cce' i],
+    [class~='cdd' i]
+  ) a {
+  color: inherit;
 }
 
 html[data-hnui-theme] .subtext a:hover,
@@ -1127,6 +1171,7 @@ html[data-hnui-theme] pre {
 html[data-hnui-theme][data-hnui-hide~='upvotes'] #hnmain .subtext .score,
 html[data-hnui-theme][data-hnui-hide~='rank'] #hnmain .rank,
 html[data-hnui-theme][data-hnui-hide~='creator'] #hnmain .subline .hnui-creator-label,
+html[data-hnui-theme][data-hnui-hide~='creator'] #hnmain .subline .hnui-new-user-tag,
 html[data-hnui-theme][data-hnui-hide~='creator'] #hnmain .subline a[href*='user?id='],
 html[data-hnui-theme][data-hnui-hide~='time'] #hnmain .subtext .age,
 html[data-hnui-theme][data-hnui-hide~='flag'] #hnmain .hnui-action-icon[data-hnui-action='flag'],
@@ -1140,6 +1185,8 @@ html[data-hnui-theme][data-hnui-hide~='comments'] #hnmain .hnui-comments-link {
 
 /* Optional comment details: same behavior, scoped to comment rows */
 html[data-hnui-theme][data-hnui-hide~='commentName'] #hnmain .comhead a[href*='user?id='],
+html[data-hnui-theme][data-hnui-hide~='commentName'] #hnmain .comhead .hnui-new-user-tag,
+html[data-hnui-theme][data-hnui-hide~='commentName'] #hnmain .comhead .hnui-downvoted-tag,
 html[data-hnui-theme][data-hnui-hide~='commentTime'] #hnmain .comhead .age,
 html[data-hnui-theme][data-hnui-hide~='commentNext'] #hnmain .comtr .navs .hnui-nav-next,
 html[data-hnui-theme][data-hnui-hide~='commentPrevious'] #hnmain .comtr .navs .hnui-nav-prev,
